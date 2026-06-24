@@ -4,49 +4,67 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Anon Club</title>
+    <link rel="stylesheet" href="/pages/shared.css" />
+    <script src="/pages/shared.js" defer></script>
   </head>
   <body>
+    <%- include("partials/flash.ejs")  %>
     <!-- // LANDING PAGE -->
-    <div id="root">
-      <header>
-        <div>
-          <img src="/images/anon-logo.png" alt="" />
+    <div
+      id="root"
+      class="flex flex-col py-4 md:items-center md:justify-center min-h-dvh"
+    >
+      <header class="flex flex-col gap-4 items-center">
+        <div class="size-24 flex place-items-center">
+          <img class="w-full h-full" src="/images/anon-logo.png" alt="" />
         </div>
-        <h1>Anon Club</h1>
+        <h1 class="text-2xl font-bold">Anon Clubhouse</h1>
+        <p class="text-gray-500 text-center">
+          Outside, you're a mystery. Inside, you're known.
+        </p>
       </header>
-      <main>
-        <% if (errors && errors.length > 0) { %>
-        <span class="flash-error"><%= errors[0] %></span>
-        <% } %>
+      <main class="max-w-xl w-full">
         <% if (user) { %>
-        <section>
-          <h2>
+        <section class="flex flex-col gap-3 items-center py-5">
+          <h2 class="text-lg">
             Welcome back,
-            <%= user.username %>
+            <span class="capitalize italic">@<%= user.username %></span>
           </h2>
-          <ul>
-            <li><a href="/home">Continue as <%= user.username %></a></li>
-          </ul>
+          <p class="w-9/12"><a href="/home" class="link">Continue</a></p>
         </section>
         <% } else { %>
-        <ul>
-          <li><a href="/login">log in</a></li>
-          <li><a href="/register">register</a></li>
-          <li><a href="/home">guest</a></li>
-        </ul>
-        <div>
-          <hr />
-          <span>or</span>
-          <hr />
-        </div>
-        <section>
-          <h2>demo accounts</h2>
-          <ul>
-            <li><a href="/demo/admin">admin</a></li>
-            <li><a href="/demo/member">member</a></li>
-            <li><a href="/demo/regular">regular</a></li>
+        <div class="flex px-4 py-3 flex-col gap-3 items-center">
+          <ul class="flex gap-3 flex-col my-5 w-9/12 md:flex-row">
+            <li class="link-container">
+              <a href="/login" class="link">log in</a>
+            </li>
+            <li class="link-container">
+              <a href="/register" class="link">register</a>
+            </li>
+            <li class="link-container">
+              <a href="/home" class="link">browse</a>
+            </li>
           </ul>
-        </section>
+          <div class="flex items-center gap-2 w-full">
+            <hr class="flex-1" />
+            <span class="uppercase align-middle">or</span>
+            <hr class="flex-1" />
+          </div>
+          <section class="flex flex-col w-full items-center">
+            <h2 class="capitalize text-xl font-medium">demo accounts</h2>
+            <ul class="flex flex-col gap-3 my-5 w-9/12 md:flex-row">
+              <li class="link-container">
+                <a href="/demo/admin" class="link">admin</a>
+              </li>
+              <li class="link-container">
+                <a href="/demo/member" class="link">member</a>
+              </li>
+              <li class="link-container">
+                <a href="/demo/regular" class="link">regular</a>
+              </li>
+            </ul>
+          </section>
+        </div>
         <% } %>
       </main>
     </div>
