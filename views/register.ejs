@@ -14,158 +14,168 @@
       class="register__page-wrapper flex md:items-center justify-center min-h-dvh md:py-3"
     >
       <div class="max-w-xl md:border md:rounded-lg w-full">
-        <%- include("partials/header.ejs", { title: "create account", backHref:
-        "/"}) %> <%- include("partials/flash.ejs") %>
-        <main class="flex flex-col gap-4 py-3 items-center">
-          <form
-            action="/register"
-            method="post"
-            class="w-10/12 flex gap-5 flex-col"
-          >
-            <div data-step="step-1" class="wrapper flex flex-col gap-3">
-              <header class="flex items-center gap-2 flex-col">
-                <span class="inline-flex size-24">
-                  <img src="/images/anon-logo.png" class="" alt="" />
-                </span>
-                <h2 class="text-lg font-bold">Join the Clubhouse!</h2>
-              </header>
-              <span
-                data-error="network"
-                class="text-sm border bg-[#DC2626]/20 py-2 px-3 rounded text-[#DC2626] hidden w-9/12"
-              ></span>
-              <div class="flex flex-col gap-2">
-                <span
-                  class="text-sm border bg-[#DC2626]/20 py-2 px-3 rounded text-[#DC2626] hidden w-full md:w-9/12"
-                  data-error="email"
-                  id="email-status"
-                ></span>
-                <div class="flex flex-col md:flex-row gap-2 md:items-center">
-                  <label for="email" class="capitalize md:basis-34"
-                    >Email Address:</label
-                  >
-                  <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    autocomplete="email"
-                    data-input="email"
-                    data-validity="default"
-                    value="<%= formData?.email ||'' %>"
-                    class="border py-2 px-3 rounded-md flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
-                  />
-                </div>
-              </div>
-              <div class="flex flex-col gap-2">
-                <span
-                  data-error="password"
-                  class="text-sm border bg-[#DC2626]/20 py-2 px-3 rounded text-[#DC2626] hidden"
-                ></span>
-
-                <div class="flex flex-col md:flex-row gap-2 md:items-center">
-                  <label for="password" class="capitalize md:basis-34"
-                    >password:</label
-                  >
-                  <input
-                    data-input="password"
-                    data-validity="default"
-                    type="password"
-                    name="password"
-                    autocomplete="new-password"
-                    id="password"
-                    class="border py-2 px-3 rounded-md flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
-                  />
-                </div>
-
-                <div>
-                  <input type="checkbox" name="toggle" id="toggle" />
-                  <label for="toggle">Show password</label>
-                </div>
-
-                <div class="hidden" id="container__req-list">
-                  <p>Password must contain at least:</p>
-                  <!-- TODO: add checkmark or cross icon for each req state -->
-                  <ul class="req-list">
-                    <li class="flex items-center gap-3 unmet" id="req__length">
-                      <div class="contents">
-                        <span class="met__icon-container">✅</span>
-                        <span class="unmet__icon-container">🟥</span>
-                      </div>
-                      <span class="align-middle">8 or more characters</span>
-                    </li>
-                    <li class="unmet" id="req__upper">
-                      <div>
-                        <span class="met__icon-container">✅</span>
-                        <span class="unmet__icon-container">🟥</span>
-                      </div>
-                      1 uppercase letter
-                    </li>
-                    <li class="unmet" id="req__lower">
-                      <div>
-                        <span class="met__icon-container">✅</span>
-                        <span class="unmet__icon-container">🟥</span>
-                      </div>
-                      1 lower case letter
-                    </li>
-                    <li class="unmet" id="req__number">
-                      <div>
-                        <span class="met__icon-container">✅</span>
-                        <span class="unmet__icon-container">🟥</span>
-                      </div>
-                      1 number (digit)
-                    </li>
-                    <li class="unmet" id="req__special">
-                      <div>
-                        <span class="met__icon-container">✅</span>
-                        <span class="unmet__icon-container">🟥</span>
-                      </div>
-                      1 special character
-                    </li>
-                  </ul>
-                </div>
-              </div>
-              <div class="flex flex-col gap-2">
-                <span
-                  data-error="confirmPassword"
-                  data-validity="default"
-                  id="confirm-password-error"
-                  class="text-sm border bg-[#DC2626]/20 py-2 px-3 rounded text-[#DC2626] hidden"
-                ></span>
-                <div class="flex flex-col md:flex-row gap-2 md:items-center">
-                  <label for="confirm_password" class="capitalize md:basis-34"
-                    >confirm password:</label
-                  >
-
-                  <input
-                    data-input="confirmPassword"
-                    type="password"
-                    autocomplete="new-password"
-                    name="confirm_password"
-                    id="confirm_password"
-                    class="border py-2 px-3 rounded-md flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
-                  />
-                </div>
-              </div>
-              <div class="flex items-center my-3 justify-center">
-                <button
-                  type="button"
-                  id="continue-btn"
-                  class="cursor-pointer capitalize font-medium border rounded-md w-full max-w-40 py-2 px-6"
+        <%- include("partials/flash.ejs") %>
+        <main class="flex flex-col gap-4 items-center">
+          <form action="/register" method="post" class="w-full">
+            <div data-step="step-1" class="w-full">
+              <div class="flex flex-col gap-4">
+                <%- include("partials/header.ejs", { title: "create account",
+                backHref: "/"}) %>
+                <section
+                  class="flex flex-col w-full self-center gap-3 max-w-10/12"
                 >
-                  continue
-                </button>
-              </div>
-              <div class="flex justify-center gap-3">
-                <span>Have an account?</span>
-                <a
-                  href="/login"
-                  class="text-blue-600 hover:underline active:opacity-50 cursor-pointer"
-                  >Log in</a
-                >
+                  <header class="flex items-center gap-2 flex-col">
+                    <span class="inline-flex size-24">
+                      <img src="/images/anon-logo.png" class="" alt="" />
+                    </span>
+                    <h2 class="text-lg font-bold">Join the Clubhouse!</h2>
+                  </header>
+                  <span
+                    data-error="network"
+                    class="text-sm border bg-[#DC2626]/20 py-2 px-3 rounded text-[#DC2626] hidden w-9/12"
+                  ></span>
+                  <div class="flex flex-col gap-2">
+                    <span
+                      class="text-sm border bg-[#DC2626]/20 py-2 px-3 rounded text-[#DC2626] hidden w-full md:w-9/12"
+                      data-error="email"
+                      id="email-status"
+                    ></span>
+                    <div
+                      class="flex flex-col md:flex-row gap-2 md:items-center"
+                    >
+                      <label for="email" class="capitalize md:basis-34"
+                        >Email Address:</label
+                      >
+                      <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        autocomplete="email"
+                        data-input="email"
+                        data-validity="default"
+                        value="<%= formData?.email ||'' %>"
+                        class="border py-2 px-3 rounded-md flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                      />
+                    </div>
+                  </div>
+                  <div class="flex flex-col gap-2">
+                    <span
+                      data-error="password"
+                      class="text-sm border bg-[#DC2626]/20 py-2 px-3 rounded text-[#DC2626] hidden"
+                    ></span>
+                    <div
+                      class="flex flex-col md:flex-row gap-2 md:items-center"
+                    >
+                      <label for="password" class="capitalize md:basis-34"
+                        >password:</label
+                      >
+                      <input
+                        data-input="password"
+                        data-validity="default"
+                        type="password"
+                        name="password"
+                        autocomplete="new-password"
+                        id="password"
+                        class="border py-2 px-3 rounded-md flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                      />
+                    </div>
+                    <div>
+                      <input type="checkbox" name="toggle" id="toggle" />
+                      <label for="toggle">Show password</label>
+                    </div>
+                    <div class="hidden" id="container__req-list">
+                      <p>Password must contain at least:</p>
+                      <!-- TODO: add checkmark or cross icon for each req state -->
+                      <ul class="req-list">
+                        <li
+                          class="flex items-center gap-3 unmet"
+                          id="req__length"
+                        >
+                          <div class="contents">
+                            <span class="met__icon-container">✅</span>
+                            <span class="unmet__icon-container">🟥</span>
+                          </div>
+                          <span class="align-middle">8 or more characters</span>
+                        </li>
+                        <li class="unmet" id="req__upper">
+                          <div>
+                            <span class="met__icon-container">✅</span>
+                            <span class="unmet__icon-container">🟥</span>
+                          </div>
+                          1 uppercase letter
+                        </li>
+                        <li class="unmet" id="req__lower">
+                          <div>
+                            <span class="met__icon-container">✅</span>
+                            <span class="unmet__icon-container">🟥</span>
+                          </div>
+                          1 lower case letter
+                        </li>
+                        <li class="unmet" id="req__number">
+                          <div>
+                            <span class="met__icon-container">✅</span>
+                            <span class="unmet__icon-container">🟥</span>
+                          </div>
+                          1 number (digit)
+                        </li>
+                        <li class="unmet" id="req__special">
+                          <div>
+                            <span class="met__icon-container">✅</span>
+                            <span class="unmet__icon-container">🟥</span>
+                          </div>
+                          1 special character
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                  <div class="flex flex-col gap-2">
+                    <span
+                      data-error="confirmPassword"
+                      data-validity="default"
+                      id="confirm-password-error"
+                      class="text-sm border bg-[#DC2626]/20 py-2 px-3 rounded text-[#DC2626] hidden"
+                    ></span>
+                    <div
+                      class="flex flex-col md:flex-row gap-2 md:items-center"
+                    >
+                      <label
+                        for="confirm_password"
+                        class="capitalize md:basis-34"
+                        >confirm password:</label
+                      >
+                      <input
+                        data-input="confirmPassword"
+                        type="password"
+                        autocomplete="new-password"
+                        name="confirm_password"
+                        id="confirm_password"
+                        class="border py-2 px-3 rounded-md flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                      />
+                    </div>
+                  </div>
+                  <div class="flex items-center my-3 justify-center">
+                    <button
+                      type="button"
+                      id="continue-btn"
+                      class="cursor-pointer capitalize font-medium border rounded-md w-full max-w-40 py-2 px-6"
+                    >
+                      continue
+                    </button>
+                  </div>
+                </section>
               </div>
             </div>
-            <div class="wrapper hidden" data-step="step-2">
-              <section class="flex flex-col gap-3">
-                <header class="flex items-center gap-4 flex-col">
+            <div class="relative hidden" data-step="step-2">
+              <button
+                class="rounded-md border inline-flex items-center justify-center cursor-pointer absolute top-4 left-4 self-center"
+                type="button"
+                id="restart-reg"
+              >
+                <span class="sr-only">previous</span>
+                <img src="/images/back-icon.png" alt="" />
+              </button>
+              <section class="flex flex-col gap-3 py-4">
+                <header class="flex items-center justify-center flex-col gap-3">
                   <div
                     class="avatar uppercase text-3xl border-2 border-dashed border-gray-300 rounded-full p-3 flex items-center justify-center size-20 bg-gray-100 text-gray-400"
                   >
@@ -173,80 +183,113 @@
                   </div>
                   <h3 class="capitalize text-xl font-bold">create username</h3>
                 </header>
-                <span data-error="username" class="hidden"></span>
-                <div class="flex flex-col gap-2">
-                  <span data-error="adjectives" class="hidden"></span>
-                  <div>
-                    <label for="adjectives">Adjectives: </label>
-                    <select
-                      data-input="adjectives"
-                      data-validity="default"
-                      name="adjectives"
-                      id="adjectives"
-                    >
-                      <% ADJECTIVES.forEach((adjective) => { %>
-                      <% if (formData?.adjectives === adjective) {%>
-                      <option selected value="<%= adjective.toLowerCase() %>">
-                        <%= adjective %>
-                      </option>
-                      <% } else { %>
-                      <option value="<%= adjective.toLowerCase() %>">
-                        <%= adjective %>
-                      </option>
-                      <% } %>
-                      <% }); %>
-                    </select>
+                <div
+                  class="w-full max-w-10/12 self-center flex flex-col my-4 gap-4"
+                >
+                  <span data-error="username" class="hidden"></span>
+                  <div class="flex flex-col gap-2">
+                    <span data-error="adjectives" class="hidden"></span>
+                    <div class="flex flex-col md:flex-row">
+                      <label for="adjectives" class="capitalize md:basis-24"
+                        >Adjectives:
+                      </label>
+                      <select
+                        data-input="adjectives"
+                        data-validity="default"
+                        name="adjectives"
+                        id="adjectives"
+                        class="flex-1 max-w-32 border rounded-md py-2 px-6 ml-4"
+                      >
+                        <% ADJECTIVES.forEach((adjective) => { %>
+                        <% if (formData?.adjectives === adjective) {%>
+                        <option selected value="<%= adjective.toLowerCase() %>">
+                          <%= adjective %>
+                        </option>
+                        <% } else { %>
+                        <option value="<%= adjective.toLowerCase() %>">
+                          <%= adjective %>
+                        </option>
+                        <% } %>
+                        <% }); %>
+                      </select>
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <span data-error="nouns" class="hidden"></span>
                   <div>
-                    <label for="nouns">Nouns: </label>
-                    <select
-                      data-input="adjectives"
-                      data-validity="default"
-                      name="nouns"
-                      id="nouns"
-                    >
-                      <% NOUNS.forEach((noun) => { %>
-                      <% if (formData?.nouns === noun) {%>
-                      <option selected value="<%= noun.toLowerCase() %>">
-                        <%= noun %>
-                      </option>
-                      <% } else { %>
-                      <option value="<%= noun.toLowerCase() %>">
-                        <%= noun %>
-                      </option>
-                      <% } %>
-                      <% }); %>
-                    </select>
+                    <span data-error="nouns" class="hidden"></span>
+                    <div class="flex gap-1 flex-col md:flex-row">
+                      <label for="nouns" class="md:basis-24">Nouns: </label>
+                      <select
+                        data-input="adjectives"
+                        data-validity="default"
+                        name="nouns"
+                        id="nouns"
+                        class="flex-1 max-w-32 border rounded-md py-2 px-6 ml-4"
+                      >
+                        <% NOUNS.forEach((noun) => { %>
+                        <% if (formData?.nouns === noun) {%>
+                        <option selected value="<%= noun.toLowerCase() %>">
+                          <%= noun %>
+                        </option>
+                        <% } else { %>
+                        <option value="<%= noun.toLowerCase() %>">
+                          <%= noun %>
+                        </option>
+                        <% } %>
+                        <% }); %>
+                      </select>
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <span class="capitalize">preview:</span>
-                  <span id="username-preview" class="italic opacity-75"
-                    >swift-river-xxxx</span
+                  <div class="flex gap-2 flex-col md:flex-row items-center">
+                    <span class="capitalize md:basis-24">preview:</span>
+                    <p
+                      id="username-preview"
+                      class="flex-1 flex gap-px italic opacity-75 ml-4"
+                    >
+                      <span class="capitalize" id="username_adjective"></span>
+                      -
+                      <span id="username_noun" class="capitalize"></span>
+                      -
+                      <span class="uppercase">xxxx</span>
+                    </p>
+                    <button
+                      type="button"
+                      title="How it works?"
+                      id="username_info"
+                      class="border py-2 px-4 rounded-md cursor-pointer"
+                    >
+                      ?
+                    </button>
+                  </div>
+                  <div
+                    class="w-full flex text-base font-medium flex-col md:flex-row gap-4"
                   >
-                  <button type="button" title="How it works?">?</button>
-                </div>
-                <div class="w-full flex justify-center items-center">
-                  <button
-                    type="button"
-                    id="random-username"
-                    class="cursor-pointer capitalize text-sm rounded-md py-2 px-6 border font-medium"
-                  >
-                    random username
-                  </button>
+                    <button
+                      type="button"
+                      id="random-username"
+                      class="cursor-pointer capitalize rounded-md py-2 px-6 border font-medium flex-1"
+                    >
+                      random username
+                    </button>
+                    <button
+                      class="rounded-md font-medium cursor-pointer border py-2 px-6 capitalize flex-1"
+                      type="submit"
+                      id="submit-reg"
+                    >
+                      Submit
+                    </button>
+                  </div>
                 </div>
               </section>
-
-              <div>
-                <button type="button" id="restart-reg">Go back</button>
-
-                <button type="submit" id="submit-reg">Submit</button>
-              </div>
             </div>
           </form>
+          <div class="flex justify-center gap-3 my-4">
+            <span>Have an account?</span>
+            <a
+              href="/login"
+              class="text-blue-600 hover:underline active:opacity-50 cursor-pointer"
+              >Log in</a
+            >
+          </div>
         </main>
       </div>
     </div>

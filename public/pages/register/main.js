@@ -9,7 +9,7 @@ const passwordReqListContainer = document.querySelector(
 );
 const togglePasswordVisibilityCheckbox = document.querySelector("input#toggle");
 
-const usernamePreviewElement = document.querySelector("span#username-preview");
+const usernamePreviewElement = document.querySelector("#username-preview");
 const selectAdjectivesElement = document.querySelector("select#adjectives");
 const selectNounsElement = document.querySelector("select#nouns");
 const randomUsernameBtn = document.querySelector("button#random-username");
@@ -137,7 +137,13 @@ function meetsPasswordStrengthRequirements(password) {
 function updateUsernamePreview() {
   const adjective = selectAdjectivesElement.value;
   const noun = selectNounsElement.value;
-  usernamePreviewElement.textContent = `${adjective}-${noun}-xxxx`;
+  const adjectiveContainer = usernamePreviewElement.querySelector(
+    "#username_adjective"
+  );
+  const nounContainer = usernamePreviewElement.querySelector("#username_noun");
+
+  adjectiveContainer.textContent = adjective;
+  nounContainer.textContent = noun;
   avatarIconElement.textContent = `${adjective.charAt(0)}${noun.charAt(0)}`;
 }
 
@@ -459,3 +465,4 @@ submitRegistrationBtn.addEventListener("click", async (e) => {
 });
 
 showSection("step-1");
+updateUsernamePreview();
