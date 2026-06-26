@@ -4,6 +4,8 @@ const emailInput = document.querySelector("input#email");
 const passwordInput = document.querySelector("input#password");
 const submitBtn = document.querySelector("button#submit");
 
+const togglePasswordVisibilityCheckbox = document.querySelector("input#toggle");
+
 const fieldErrVisible = {
   email: false,
   network: false,
@@ -53,6 +55,18 @@ function hideFieldError(field) {
   fieldErrVisible[field] = false;
 }
 
+function togglePasswordVisibility(visible) {
+  if (visible) {
+    passwordInput.type = "text";
+    confirmPasswordInput.type = "text";
+  } else {
+    passwordInput.type = "password";
+    confirmPasswordInput.type = "password";
+  }
+
+  togglePasswordVisibilityCheckbox.checked = visible;
+}
+
 function handleServerErrors(errors) {
   errors.forEach((error) => {
     showFieldError(error.path, error.msg);
@@ -98,6 +112,10 @@ passwordInput.addEventListener("input", () => {
   if (fieldErrVisible.password) hideFieldError("password");
 
   if (fieldErrVisible.network) hideFieldError("network");
+});
+
+togglePasswordVisibilityCheckbox.addEventListener("change", (e) => {
+  togglePasswordVisibility(e.currentTarget.checked);
 });
 
 submitBtn.addEventListener("click", async (e) => {

@@ -7,6 +7,7 @@ const confirmPasswordInput = document.querySelector("input#confirm_password");
 const passwordReqListContainer = document.querySelector(
   "div#container__req-list"
 );
+const togglePasswordVisibilityCheckbox = document.querySelector("input#toggle");
 
 const usernamePreviewElement = document.querySelector("span#username-preview");
 const selectAdjectivesElement = document.querySelector("select#adjectives");
@@ -162,6 +163,18 @@ function toggleRequirement(id, met) {
   el.classList.toggle("unmet", !met);
 }
 
+function togglePasswordVisibility(visible) {
+  if (visible) {
+    passwordInput.type = "text";
+    confirmPasswordInput.type = "text";
+  } else {
+    passwordInput.type = "password";
+    confirmPasswordInput.type = "password";
+  }
+
+  togglePasswordVisibilityCheckbox.checked = visible;
+}
+
 async function checkEmailUniqueAndValid() {
   const emailValid = isEmailAddressValid(emailInput.value);
   reportInputValidity("email", emailValid);
@@ -278,6 +291,10 @@ confirmPasswordInput.addEventListener("blur", () => {
     passwordInput.value
   );
   reportInputValidity("confirmPassword", isStrongPassword && passwordsMatch());
+});
+
+togglePasswordVisibilityCheckbox.addEventListener("change", (e) => {
+  togglePasswordVisibility(e.currentTarget.checked);
 });
 
 continueBtn.addEventListener("click", () => {
