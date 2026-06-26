@@ -40,6 +40,28 @@ function showFieldError(field, msg) {
   errorFieldVisible[field] = true;
 }
 
+function reportInputValidity(inputField, isValid) {
+  const input = document.querySelector(`[data-input='${inputField}']`);
+
+  if (!input) return;
+  if (isValid) {
+    input.classList.remove("animate-shake");
+    input.dataset.validity = "valid";
+  } else {
+    input.classList.add("animate-shake");
+    input.dataset.validity = "invalid";
+  }
+}
+
+function clearInputValidityReport(inputField) {
+  const input = document.querySelector(`[data-input='${inputField}']`);
+
+  if (!input) return;
+
+  input.dataset.validity = "default";
+  input.classList.remove("animate-shake");
+}
+
 function hideFieldError(field) {
   const element = document.querySelector(`[data-error='${field}']`);
 
@@ -141,14 +163,20 @@ function toggleRequirement(id, met) {
 }
 
 async function checkEmailUniqueAndValid() {
-  if (!emailInput.value) return;
-
-  hideFieldError("email");
   const emailValid = isEmailAddressValid(emailInput.value);
+  reportInputValidity("email", emailValid);
+
+  if (!emailInput.value) {
+    showFieldError("email", "This field is required");
+    return;
+  }
 
   if (!emailValid) {
     showFieldError("email", "Invalid email address");
     return;
+  } else {
+    clearInputValidityReport("email");
+    hideFieldError("email");
   }
 
   emailAbortController = new AbortController();
@@ -163,9 +191,12 @@ async function checkEmailUniqueAndValid() {
     taken
       ? showFieldError("email", "Email is already in use!")
       : hideFieldError("email");
+
+    reportInputValidity("email", !taken);
   } catch (error) {
     if (error.name === "AbortError") return; // Cancelled in-flight;
     showFieldError("email", error.message || "Email check failed");
+    reportInputValidity("email", false);
     console.error(error);
   }
 }
@@ -175,6 +206,7 @@ emailInput.addEventListener("focus", () => {
   if (errorFieldVisible.email) {
     hideFieldError("email");
   }
+  clearInputValidityReport("email");
 });
 
 emailInput.addEventListener("input", () => {
@@ -200,6 +232,16 @@ passwordInput.addEventListener("input", () => {
 
 passwordInput.addEventListener("blur", () => {
   updatePasswordReqVisibility();
+  const isStrongPassword = meetsPasswordStrengthRequirements(
+    passwordInput.value
+  );
+  if (isStrongPassword) {
+    hideFieldError("password");
+  } else {
+    showFieldError("password", "Enter a stronger password");
+  }
+
+  reportInputValidity("password", isStrongPassword);
   updateRequirements(passwordInput.value);
 });
 
@@ -210,6 +252,7 @@ passwordInput.addEventListener("focus", () => {
 
   updatePasswordReqVisibility();
   updateRequirements(passwordInput.value);
+  clearInputValidityReport("password");
 });
 
 confirmPasswordInput.addEventListener("input", () => {
@@ -226,6 +269,15 @@ confirmPasswordInput.addEventListener("focus", () => {
   if (errorFieldVisible.confirmPassword) {
     hideFieldError("confirmPassword");
   }
+
+  clearInputValidityReport("confirmPassword");
+});
+
+confirmPasswordInput.addEventListener("blur", () => {
+  const isStrongPassword = meetsPasswordStrengthRequirements(
+    passwordInput.value
+  );
+  reportInputValidity("confirmPassword", isStrongPassword && passwordsMatch());
 });
 
 continueBtn.addEventListener("click", () => {
@@ -238,6 +290,7 @@ continueBtn.addEventListener("click", () => {
   let hasError = false;
   if (!emailValid) {
     showFieldError("email", "Please enter a valid email address");
+    reportInputValidity("email", false);
     hasError = true;
   }
 
@@ -257,6 +310,9 @@ continueBtn.addEventListener("click", () => {
     hasError = true;
   }
 
+  reportInputValidity("password", passwordValid);
+  reportInputValidity("confirmPassword", passwordValid && passwordsMatch);
+
   if (hasError) return;
 
   pickRandomOption(selectAdjectivesElement);
@@ -264,11 +320,13 @@ continueBtn.addEventListener("click", () => {
   updateUsernamePreview();
   showSection("step-2");
   hideSection("step-1");
+  togglePasswordVisibility(false);
 });
 
 previousRegStepBtn.addEventListener("click", () => {
   showSection("step-1");
   hideSection("step-2");
+  togglePasswordVisibility(false);
 });
 
 selectAdjectivesElement.addEventListener("change", () => {
@@ -305,6 +363,7 @@ submitRegistrationBtn.addEventListener("click", async (e) => {
   let hasError = false;
   if (!emailValid) {
     showFieldError("email", "Please enter a valid email address");
+    reportInputValidity("email", false);
     hasError = true;
   }
 
@@ -324,6 +383,9 @@ submitRegistrationBtn.addEventListener("click", async (e) => {
     hasError = true;
   }
 
+  reportInputValidity("password", passwordValid);
+  reportInputValidity("confirmPassword", passwordValid && passwordsMatch);
+
   if (hasError) {
     hideSection("step-2");
     showSection("step-1"); // Ensures email+password error is in view
@@ -332,11 +394,13 @@ submitRegistrationBtn.addEventListener("click", async (e) => {
 
   if (!adjective) {
     showFieldError("adjectives", "Adjective selection is required");
+    reportInputValidity("adjectives", false);
     hasError = true;
   }
 
   if (!noun) {
     showFieldError("nouns", "Noun selection is required");
+    reportInputValidity("nouns", false);
     hasError = true;
   }
 
