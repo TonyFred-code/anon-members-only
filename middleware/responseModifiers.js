@@ -1,5 +1,10 @@
 import { getPostAuthorDisplayName } from "../lib/postUtils.js";
-import { getDisplayNameFromUsername } from "../lib/usernameUtils.js";
+import {
+  getDisplayNameFromUsername,
+  getAvatarBgColor,
+  getUsernameInitials,
+  getAvatarTextColor,
+} from "../lib/usernameUtils.js";
 
 function attachFlashMessages(req, res, next) {
   res.locals.infos = req.flash("info");
@@ -12,6 +17,9 @@ function attachUserLocals(req, res, next) {
   res.locals.user = req.user;
   res.locals.getPostAuthorDisplayName = getPostAuthorDisplayName;
   res.locals.getDisplayNameFromUsername = getDisplayNameFromUsername;
+  res.locals.getAvatarBgColor = getAvatarBgColor;
+  res.locals.getAvatarTextColor = getAvatarTextColor;
+  res.locals.getUsernameInitials = getUsernameInitials;
   next();
 }
 
