@@ -1,8 +1,10 @@
-<header>
-  <!-- TODO: add ejs output value through prevUrl to serve as "go back" href -->
-  <a href="/">
-    <span>go back</span>
+<header class="border-b flex py-2 px-4 gap-4 items-center">
+  <a
+    href="<%= locals.backHref ? backHref : '/' %>"
+    class="rounded-md border inline-flex items-center justify-center"
+  >
+    <span class="sr-only">go back</span>
     <img src="/images/back-icon.png" alt="" />
   </a>
-  <h1><%= title %></h1>
+  <h1 class="capitalize flex-1 text-3xl text-center font-bold"><%= title %></h1>
 </header>
