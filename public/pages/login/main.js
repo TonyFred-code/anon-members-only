@@ -10,6 +10,31 @@ const fieldErrVisible = {
   password: false,
 };
 
+function startFormSubmissionState() {
+  emailInput.disabled = true;
+  passwordInput.disabled = true;
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Loading...";
+}
+
+function endFormSubmissionState() {
+  emailInput.disabled = false;
+  passwordInput.disabled = false;
+  submitBtn.disabled = false;
+}
+
+function handleSubmissionSuccessful() {
+  submitBtn.textContent = "Welcome!";
+}
+
+function handleSubmissionFailure() {
+  submitBtn.textContent = "Failed!";
+  submitBtn.classList.add("error");
+  setTimeout(() => {
+    submitBtn.classList.remove("error");
+  }, 200);
+}
+
 function showFieldError(field, errMessage) {
   const element = document.querySelector(`[data-error='${field}']`);
 
@@ -91,6 +116,7 @@ submitBtn.addEventListener("click", async (e) => {
   }
 
   if (hasError) return;
+  startFormSubmissionState();
 
   try {
     const res = await fetch(`/login`, {
@@ -107,13 +133,20 @@ submitBtn.addEventListener("click", async (e) => {
     const data = await res.json();
 
     if (res.ok && data.success) {
-      window.location.href = data.redirectUrl;
+      handleSubmissionSuccessful();
+      setTimeout(() => {
+        window.location.href = data.redirectUrl;
+      }, 800);
     } else if (!res.ok) {
+      handleSubmissionFailure();
       handleServerErrors(data.errors);
       return;
     }
   } catch (error) {
     console.error(error);
+    handleSubmissionFailure();
     showFieldError("network", "Something went wrong");
+  } finally {
+    endFormSubmissionState();
   }
 });
