@@ -1,0 +1,9 @@
+.login__page-wrapper#root {
+  & input[data-validity="invalid"] {
+    @apply border-red-600 bg-red-600/20 text-red-600 outline-red-600;
+  }
+
+  & input[data-validity="valid"] {
+    @apply border-green-500 bg-green-500/20;
+  }
+}

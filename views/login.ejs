@@ -11,7 +11,7 @@
   <body>
     <div
       id="root"
-      class="flex md:items-center justify-center min-h-dvh md:py-3"
+      class="flex md:items-center justify-center min-h-dvh md:py-3 login__page-wrapper"
     >
       <div class="max-w-lg md:border md:rounded-lg w-full">
         <%- include("partials/header.ejs", { title: "log in", backHref: "/"}) %>
@@ -42,6 +42,8 @@
                   >email address:</label
                 >
                 <input
+                  data-input="email"
+                  data-validity="default"
                   type="email"
                   name="email"
                   id="email"
@@ -61,6 +63,8 @@
                   >password:</label
                 >
                 <input
+                  data-input="password"
+                  data-validity="default"
                   type="password"
                   name="password"
                   id="password"

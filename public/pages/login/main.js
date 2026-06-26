@@ -34,7 +34,8 @@ function handleSubmissionFailure() {
   submitBtn.classList.add("error");
   setTimeout(() => {
     submitBtn.classList.remove("error");
-  }, 200);
+    submitBtn.textContent = "Submit";
+  }, 800);
 }
 
 function showFieldError(field, errMessage) {
@@ -44,6 +45,28 @@ function showFieldError(field, errMessage) {
   element.textContent = errMessage;
   element.classList.remove("hidden");
   fieldErrVisible[field] = true;
+}
+
+function reportInputValidity(inputField, isValid) {
+  const input = document.querySelector(`[data-input='${inputField}']`);
+
+  if (!input) return;
+  if (isValid) {
+    input.classList.remove("animate-shake");
+    input.dataset.validity = "valid";
+  } else {
+    input.classList.add("animate-shake");
+    input.dataset.validity = "invalid";
+  }
+}
+
+function clearInputValidityReport(inputField) {
+  const input = document.querySelector(`[data-input='${inputField}']`);
+
+  if (!input) return;
+
+  input.dataset.validity = "default";
+  input.classList.remove("animate-shake");
 }
 
 function hideFieldError(field) {
@@ -77,6 +100,8 @@ emailInput.addEventListener("focus", () => {
   if (fieldErrVisible.email) {
     hideFieldError("email");
   }
+
+  clearInputValidityReport("email");
 });
 
 emailInput.addEventListener("input", () => {
@@ -91,21 +116,27 @@ emailInput.addEventListener("blur", () => {
     (emailInput.value && !isEmailAddressValid(emailInput.value))
   ) {
     showFieldError("email", "Please enter a valid email address");
+    reportInputValidity("email", false);
   } else {
     hideFieldError("email");
+    reportInputValidity("email", true);
   }
 });
 
 passwordInput.addEventListener("blur", () => {
   if (!passwordInput.value) {
     showFieldError("password", "This field is required");
+    reportInputValidity("password", false);
   } else {
     hideFieldError("password");
+    reportInputValidity("password", true);
   }
 });
 
 passwordInput.addEventListener("focus", () => {
   if (fieldErrVisible.password) hideFieldError("password");
+
+  clearInputValidityReport("password");
 });
 
 passwordInput.addEventListener("input", () => {
@@ -125,11 +156,13 @@ submitBtn.addEventListener("click", async (e) => {
 
   if (!emailInput.value || !isEmailAddressValid(emailInput.value)) {
     showFieldError("email", "Please enter a valid email address");
+    reportInputValidity("email", false);
     hasError = true;
   }
 
   if (!passwordInput.value) {
     showFieldError("password", "Password is required");
+    reportInputValidity("password", false);
     hasError = true;
   }
 
@@ -152,12 +185,16 @@ submitBtn.addEventListener("click", async (e) => {
 
     if (res.ok && data.success) {
       handleSubmissionSuccessful();
+      reportInputValidity("email", true);
+      reportInputValidity("password", true);
       setTimeout(() => {
         window.location.href = data.redirectUrl;
       }, 800);
     } else if (!res.ok) {
       handleSubmissionFailure();
       handleServerErrors(data.errors);
+      reportInputValidity("email", false);
+      reportInputValidity("password", false);
       return;
     }
   } catch (error) {
@@ -166,5 +203,7 @@ submitBtn.addEventListener("click", async (e) => {
     showFieldError("network", "Something went wrong");
   } finally {
     endFormSubmissionState();
+    clearInputValidityReport("email");
+    clearInputValidityReport("password");
   }
 });
