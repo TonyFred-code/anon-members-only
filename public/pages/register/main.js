@@ -13,6 +13,7 @@ const usernamePreviewElement = document.querySelector("span#username-preview");
 const selectAdjectivesElement = document.querySelector("select#adjectives");
 const selectNounsElement = document.querySelector("select#nouns");
 const randomUsernameBtn = document.querySelector("button#random-username");
+const avatarIconElement = document.querySelector(".avatar span");
 
 const continueBtn = document.querySelector("button#continue-btn");
 const previousRegStepBtn = document.querySelector("button#restart-reg");
@@ -51,6 +52,9 @@ function reportInputValidity(inputField, isValid) {
   } else {
     input.classList.add("animate-shake");
     input.dataset.validity = "invalid";
+    setTimeout(() => {
+      input.classList.remove("animate-shake");
+    }, 500);
   }
 }
 
@@ -131,7 +135,10 @@ function meetsPasswordStrengthRequirements(password) {
 }
 
 function updateUsernamePreview() {
-  usernamePreviewElement.textContent = `${selectAdjectivesElement.value}-${selectNounsElement.value}-xxxx`;
+  const adjective = selectAdjectivesElement.value;
+  const noun = selectNounsElement.value;
+  usernamePreviewElement.textContent = `${adjective}-${noun}-xxxx`;
+  avatarIconElement.textContent = `${adjective.charAt(0)}${noun.charAt(0)}`;
 }
 
 function pickRandomOption(selectEl) {
