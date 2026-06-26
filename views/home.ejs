@@ -4,13 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ANON MEMBERS</title>
+    <link rel="stylesheet" href="/pages/shared.css" />
+    <script src="/pages/shared.js" defer></script>
   </head>
   <body>
     <header>anon clubhouse feed</header>
-    <% if (infos && infos.length > 0) { %>
-    <div class="flash-info"><%= infos[0] %></div>
-    <% } %>
-
+    <%- include("partials/flash.ejs") %>
     <% if (user) { %>
     <p>Welcome, <%= user.username %></p>
     <a href="/create-post" class="...">+ New Post</a>

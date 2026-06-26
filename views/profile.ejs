@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="/pages/shared.css" />
+    <script src="/pages/shared.js" defer></script>
     <% if (user) {%>
     <title><%= getDisplayNameFromUsername(user.username) %> | Profile</title>
 
@@ -13,14 +14,8 @@
   </head>
   <body>
     <div id="root">
-      <%- include("partials/header.ejs", {title: "profile"}) %> <% if (errors &&
-      errors.length > 0) { %>
-      <span
-        class="flash-error block bg-red-50 text-red-600 border border-red-200 p-3 rounded-lg font-medium text-xs mb-4 w-max"
-      >
-        <%= errors[0] %>
-      </span>
-      <% } %>
+      <%- include("partials/header.ejs", {title: "profile"}) %> <%-
+      include("partials/flash.ejs") %>
       <main>
         <% if (!user) { %>
         <section>
