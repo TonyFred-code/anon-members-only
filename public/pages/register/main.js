@@ -19,6 +19,14 @@ const continueBtn = document.querySelector("button#continue-btn");
 const previousRegStepBtn = document.querySelector("button#restart-reg");
 const submitRegistrationBtn = document.querySelector("button#submit-reg");
 
+const usernameInfoDialog = document.querySelector(
+  "dialog#dialog__username-info"
+);
+const closeUsernameInfoDialogBtn = usernameInfoDialog.querySelector("button");
+const openUsernameInfoDialogBtn = document.querySelector(
+  "button#username_info"
+);
+
 let emailErrorVisible = false;
 let emailCheckValid = false;
 let emailAbortController = null;
@@ -462,6 +470,14 @@ submitRegistrationBtn.addEventListener("click", async (e) => {
     showFieldError("network", "Something went wrong. Please try again.");
     console.error(error);
   }
+});
+
+openUsernameInfoDialogBtn.addEventListener("click", () => {
+  usernameInfoDialog.showModal();
+});
+
+closeUsernameInfoDialogBtn.addEventListener("click", () => {
+  usernameInfoDialog.close();
 });
 
 showSection("step-1");
