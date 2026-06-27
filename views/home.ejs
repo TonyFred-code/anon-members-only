@@ -87,6 +87,16 @@
           <% }) %>
         </div>
         <% } %>
+
+        <% if (user) { %>
+        <a href="/create-post" class="fixed bottom-7 right-[10%]"
+          ><span class="sr-only">Create New Post</span>
+          <!-- TODO: add new post icon -->
+          <span
+            class="w-8 h-10 border rounded-lg inline-flex bg-blue-600"
+          ></span>
+        </a>
+        <% }  %>
       </section>
     </div>
   </body>
