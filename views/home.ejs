@@ -8,31 +8,86 @@
     <script src="/pages/shared.js" defer></script>
   </head>
   <body>
-    <header>anon clubhouse feed</header>
     <%- include("partials/flash.ejs") %>
-    <% if (user) { %>
-    <p>Welcome, <%= user.username %></p>
-    <a href="/create-post" class="...">+ New Post</a>
-    <form action="/logout" method="POST" class="inline">
-      <button type="submit">Log Out</button>
-    </form>
-    <% } else { %>
-    <div class="guest-banner ...">
-      Browsing as a guest. <a href="/register">Register</a> or
-      <a href="/login">Log in</a> to join the conversation.
-    </div>
-    <% } %>
-    <% if (posts && posts.length > 0) { %> <% posts.forEach(post => { %>
-    <div class="post">
-      <span><%= getPostAuthorDisplayName(post, user) %></span>
 
-      <p><%= post.content %></p>
+    <div id="root" class="min-h-dvh feed__page-wrapper w-full">
+      <section class="w-full max-w-xl mx-auto relative">
+        <header class="flex py-3 px-4 rounded-md items-center m-3 border">
+          <h1 class="text-2xl flex-1 font-bold capitalize">anon feed</h1>
+          <div class="self-end">
+            <a href="/profile">
+              <span class="sr-only">View user profile</span>
+              <% if (user) { %>
+              <span
+                class="uppercase text-3xl border-2 border-dashed border-gray-300 rounded-full p-3 flex items-center justify-center size-14 font-bold"
+                style="
+                  background-color: <%= getAvatarBgColor(user.id, user.username)
+                    %>;
+                  color: <%= getAvatarTextColor(user.id, user.username) %>;
+                "
+              >
+                <span class="leading-none align-middle"
+                  ><%= getUsernameInitials(user.username) %></span
+                >
+              </span>
+              <% } else { %>
+              <span
+                class="uppercase text-3xl border-2 border-dashed border-gray-300 rounded-full p-3 flex items-center justify-center size-14 bg-gray-100 text-gray-400"
+              >
+                <!-- TODO: add guest mode avatar -->
+                <span>?</span>
+              </span>
+              <% } %>
+            </a>
+          </div>
+        </header>
 
-      <% if (user && (user.id === post.user_id || user.is_admin)) { %>
-      <!-- options menu: edit/delete -->
-      <% } %>
+        <% if (posts && posts.length > 0) { %>
+        <div class="flex flex-col gap-4 max-w-xl w-full mx-auto px-5">
+          <% posts.forEach(post => { %>
+          <div class="flex flex-col gap-4 border rounded-lg p-3">
+            <header class="flex items-center gap-3 py-2 px-3 rounded-md border">
+              <% if (user) { %>
+              <div
+                class="uppercase text-sm border-2 border-dashed rounded-full p-3 flex items-center justify-center size-8 font-bold"
+                style="
+                  background-color: <%=
+                    getAvatarBgColor(post.author_id, post.author_username) %>;
+                  color: <%=
+                    getAvatarTextColor(post.author_id, post.author_username) %>;
+                "
+              >
+                <!-- TODO: add per post user mode avatar -->
+                <span><%= getUsernameInitials(post.author_username) %></span>
+              </div>
+              <% } else { %>
+              <span
+                class="uppercase text-sm border-2 border-dashed border-gray-300 rounded-full p-3 flex items-center justify-center size-8 bg-gray-100 text-gray-400"
+              >
+                <!-- TODO: add per post guest mode avatar -->
+                <span>?</span>
+              </span>
+              <% } %>
+              <h4 class="text-base">
+                <%= getPostAuthorDisplayName(post, user) %>
+              </h4>
+              <% if (user && (user.id === post.user_id || user.is_admin)) { %>
+              <!-- TODO: options menu: edit/delete -->
+
+              <% } %>
+            </header>
+            <p class="border rounded-md py-2 px-4"><%= post.content %></p>
+            <div
+              class="border rounded-md py-2 px-4 w-full italic opacity-70 text-end"
+              title="<%= getExactDateTimeFormat(post.last_updated) %>"
+            >
+              <%= getRelativeDateFormat(post.last_updated) %>
+            </div>
+          </div>
+          <% }) %>
+        </div>
+        <% } %>
+      </section>
     </div>
-    <% }) %>
-    <% } %>
   </body>
 </html>
