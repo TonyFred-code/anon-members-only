@@ -1,3 +1,4 @@
+import { getExactDateTime, getRelativeDateFormat } from "../lib/dateUtils.js";
 import { getPostAuthorDisplayName } from "../lib/postUtils.js";
 import {
   getDisplayNameFromUsername,
@@ -16,6 +17,8 @@ function attachFlashMessages(req, res, next) {
 function attachUserLocals(req, res, next) {
   res.locals.user = req.user;
   res.locals.getPostAuthorDisplayName = getPostAuthorDisplayName;
+  res.locals.getRelativeDateFormat = getRelativeDateFormat;
+  res.locals.getExactDateTimeFormat = getExactDateTime;
   res.locals.getDisplayNameFromUsername = getDisplayNameFromUsername;
   res.locals.getAvatarBgColor = getAvatarBgColor;
   res.locals.getAvatarTextColor = getAvatarTextColor;
