@@ -6,6 +6,7 @@ import {
   getUsernameInitials,
   getAvatarTextColor,
 } from "../lib/usernameUtils.js";
+import { renderInlineMarkdown } from "../public/pages/lib/markdownHelpers.js";
 
 function attachFlashMessages(req, res, next) {
   res.locals.infos = req.flash("info");
@@ -23,6 +24,7 @@ function attachUserLocals(req, res, next) {
   res.locals.getAvatarBgColor = getAvatarBgColor;
   res.locals.getAvatarTextColor = getAvatarTextColor;
   res.locals.getUsernameInitials = getUsernameInitials;
+  res.locals.renderInlineMarkdown = renderInlineMarkdown;
   next();
 }
 

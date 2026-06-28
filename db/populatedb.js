@@ -41,7 +41,7 @@ async function main() {
 
       CREATE TABLE IF NOT EXISTS "posts" (
         "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-        "content" varchar(255),
+        "content" text,
         "created_at" timestamptz DEFAULT (NOW()),
         "last_updated" timestamptz DEFAULT (NOW()),
         "user_id" uuid
