@@ -198,7 +198,7 @@ async function main() {
       [adminId]
     );
 
-    // Seeded posts from regular user so feed looks populated
+    // Seeded posts from demo users so feed looks populated
     const seedPosts = [
       "The veil between inside and outside is thinner than you think.",
       "Anonymity is not invisibility. It is freedom.",
@@ -206,34 +206,28 @@ async function main() {
       "What would you say if no one knew it was you?",
       "The outside sees shadows. The inside sees faces.",
       "Trust is the price of admission here.",
+      "Some truths deserve *emphasis* — others only need a _hint_ to be understood.",
+      "Wear your words like a mask: *loud* on the outside, _soft_ underneath.",
+      "They said *speak freely* — they never said _speak quietly_ too.",
+      "Even masks have a favorite word: mine leans *maybe* and yours leans _never_ today.",
+      "Behind the veil, you can be *honest* without ever being _seen_ for it.",
+      "Not every secret is _whispered_ — some are *shouted* into the void.",
     ];
 
-    for (let i = 2; i < seedPosts.length; i++) {
+    const seedUsers = [adminId, memberId, regularId];
+
+    for (let i = 0; i < seedPosts.length; i++) {
       const content = seedPosts[i];
+      const userId = seedUsers[i % seedUsers.length];
 
       await client.query(
         `
-        INSERT INTO posts (content, user_id)
-        VALUES ($1, $2);
-      `,
-        [content, regularId]
+    INSERT INTO posts (content, user_id)
+    VALUES ($1, $2);
+  `,
+        [content, userId]
       );
     }
-
-    await client.query(
-      `
-      INSERT INTO posts (content, user_id)
-      VALUES ($1, $2);
-    `,
-      [seedPosts[0], adminId]
-    );
-    await client.query(
-      `
-      INSERT INTO posts (content, user_id)
-      VALUES ($1, $2);
-    `,
-      [seedPosts[1], memberId]
-    );
 
     console.log("✅ Database setup complete!");
     console.log("");
