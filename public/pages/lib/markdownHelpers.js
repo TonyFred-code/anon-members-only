@@ -6,13 +6,13 @@ function escapeHtml(str) {
 
 function renderInlineMarkdown(raw) {
   let html = escapeHtml(raw);
-  // bold: *text* — preceded by start/whitespace, followed by whitespace/end
+  // bold: *text* — boundary can be whitespace, start/end, OR an asterisk
   html = html.replace(
-    /(^|\s)\*(\S(?:.*?\S)?)\*(?=\s|$)/g,
+    /(^|[\s_])\*(\S(?:.*?\S)?)\*(?=[\s_]|$)/g,
     "$1<strong>$2</strong>"
   );
-  // italic: _text_
-  html = html.replace(/(^|\s)_(\S(?:.*?\S)?)_(?=\s|$)/g, "$1<em>$2</em>");
+  // italic: _text_ — boundary can be whitespace, start/end, OR an underscore
+  html = html.replace(/(^|[\s*])_(\S(?:.*?\S)?)_(?=[\s*]|$)/g, "$1<em>$2</em>");
   return html;
 }
 
