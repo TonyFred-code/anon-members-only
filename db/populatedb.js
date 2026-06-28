@@ -36,14 +36,14 @@ async function main() {
         "is_member" boolean DEFAULT false,
         "is_admin" boolean DEFAULT false,
         "is_demo" boolean DEFAULT false,
-        "created_at" timestamp DEFAULT (NOW())
+        "created_at" timestamptz DEFAULT (NOW())
       );
 
       CREATE TABLE IF NOT EXISTS "posts" (
         "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
         "content" varchar(255),
-        "created_at" timestamp DEFAULT (NOW()),
-        "last_updated" timestamp DEFAULT (NOW()),
+        "created_at" timestamptz DEFAULT (NOW()),
+        "last_updated" timestamptz DEFAULT (NOW()),
         "user_id" uuid
       );
 
@@ -54,7 +54,7 @@ async function main() {
         "uses" integer DEFAULT 0,
         "max_uses" integer DEFAULT 5,
         "valid" boolean DEFAULT true,
-        "created_at" timestamp DEFAULT (NOW())
+        "created_at" timestamptz DEFAULT (NOW())
       );
 
      ALTER TABLE "posts" DROP CONSTRAINT IF EXISTS posts_user_id_fkey;
