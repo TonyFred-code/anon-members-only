@@ -41,10 +41,10 @@ async function main() {
 
       CREATE TABLE IF NOT EXISTS "posts" (
         "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-        "content" text,
+        "content" text NOT NULL,
         "created_at" timestamptz DEFAULT (NOW()),
         "last_updated" timestamptz DEFAULT (NOW()),
-        "user_id" uuid
+        "user_id" uuid NOT NULL
       );
 
       CREATE TABLE IF NOT EXISTS "referral_codes" (
