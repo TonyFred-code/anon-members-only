@@ -1,22 +1,107 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Create Post</title>
-  </head>
-  <body>
-    <div id="root">
-      <%- include("partials/header.ejs", {title: "create post"}) %>
-      <main>
-        <form action="/create-post" method="post">
-          <textarea name="post_content" id="post_content">
-It's a big world
-        </textarea
-          >
-          <button type="button">preview</button>
-        </form>
-      </main>
-    </div>
-  </body>
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="/pages/shared.css" />
+  <title>Create Post</title>
+  <script type="module" src="/pages/post/create/main.js" defer></script>
+</head>
+
+<body>
+  <div id="root" class="create-post__page-wrapper flex min-h-dvh flex-col py-4">
+    <form method="POST" action="/post" class="max-w-xl w-full mx-auto px-5 py-6 flex flex-col gap-3" data-view="edit">
+      <div id="edit-view" class="flex flex-col gap-4" data-view-name="edit">
+        <%- include("partials/header.ejs", {title: "create post", backHref:
+          "/home"}) %>
+
+        <p id="content-error" class="text-sm hidden" style="color: #dc2626" data-field-error="content"></p>
+
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2 text-sm" style="color: #71717a">
+            <span id="char-percent-ring" class="rounded-full border size-8 flex items-center justify-center text-xs" style="border-color: #e4e4e7">0%</span>
+            <span id="char-count">0/255</span>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" id="bold-btn" data-marker="*" class="border rounded-md px-3 py-1 font-bold disabled:opacity-50 disabled:cursor-not-allowed" style="border-color: #e4e4e7">
+              B
+            </button>
+            <button type="button" id="italic-btn" data-marker="_" class="border rounded-md px-3 py-1 italic disabled:opacity-50 disabled:cursor-not-allowed" style="border-color: #e4e4e7">
+              I
+            </button>
+          </div>
+        </div>
+
+        <textarea id="post-content" maxlength="300" rows="6" placeholder="Post content..." class="border rounded-md py-2 px-4 w-full focus:outline-none focus:border-blue-600 focus:border-2 resize-y max-h-52 min-h-20 h-fit border-[#e4e4e7]" name="content"></textarea>
+
+        <button type="button" id="preview-btn" class="border cursor-pointer rounded-md py-2 px-4 font-medium" style="border-color: #0d9488; color: #0d9488">
+          Preview
+        </button>
+      </div>
+
+      <div id="preview-view" class="flex-col gap-4" data-view-name="preview">
+        <header class="flex justify-center gap-3 py-2 px-3 rounded-md border border-[#e4e4e7]">
+          <h2 class="text-lg font-bold" style="color: #18181b">
+            Post Preview
+          </h2>
+        </header>
+
+        <div class="flex gap-2 items-center">
+          <div class="uppercase text-sm border-2 border-dashed rounded-full p-3 flex items-center justify-center size-8 font-bold" style="
+                background-color: <%= getAvatarBgColor(user.id, user.username)
+                  %>;
+                color: <%= getAvatarTextColor(user.id, user.username) %>;
+              ">
+            <span><%= getUsernameInitials(user.username) %></span>
+          </div>
+          <p>@<%= user.username %></p>
+        </div>
+
+        <div id="preview-content" data-validity="default" class="border overflow-y-auto whitespace-pre-wrap rounded-md py-2 px-4 min-h-24 max-h-52 h-fit" style="border-color: #e4e4e7"></div>
+
+        <!-- Result banners (hidden until publish resolves) -->
+        <dialog id="success-banner" class="flex-col gap-2 border rounded-md p-4 text-center" style="background-color: #f0fdf4; border-color: #16a34a">
+          <p class="font-bold" style="color: #16a34a">Post Published!</p>
+          <p class="text-sm" style="color: #71717a">
+            Your latest post has been made public!
+          </p>
+          <div class="flex gap-2 justify-center mt-2">
+            <button type="button" id="new-post-btn-success" class="border rounded-md px-4 py-1" style="border-color: #e4e4e7">
+              New Post
+            </button>
+            <button type="button" id="view-post-btn" class="border rounded-md px-4 py-1" style="border-color: #0d9488; color: #0d9488">
+              View Feed
+            </button>
+          </div>
+        </dialog>
+
+        <dialog id="fail-banner" class="flex-col gap-2 border rounded-md p-4 text-center" style="background-color: #fef2f2; border-color: #dc2626">
+          <h2 class="font-bold" style="color: #dc2626">Publish Failed!</h2>
+          <div class="text-sm" style="color: #71717a" id="err__container">
+            Your latest post publication failed!
+          </div>
+          <div class="flex gap-2 justify-center mt-2">
+            <button type="button" id="new-post-btn-fail" class="border rounded-md px-4 py-1" style="border-color: #e4e4e7">
+              New Post
+            </button>
+            <button type="button" id="retry-btn" class="border rounded-md px-4 py-1" style="border-color: #0d9488; color: #0d9488">
+              Retry
+            </button>
+          </div>
+        </dialog>
+
+        <div id="preview-actions" class="flex gap-2">
+          <button type="button" id="edit-btn" class="flex-1 border rounded-md py-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer border-[#e4e4e7]">
+            Edit
+          </button>
+          <button type="submit" id="publish-btn" class="flex-1 border rounded-md py-2 font-medium disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed text-white border-accent bg-accent">
+            Publish
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</body>
+
 </html>
