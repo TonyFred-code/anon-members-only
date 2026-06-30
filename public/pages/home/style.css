@@ -1,0 +1,5 @@
+#root.feed__page-wrapper {
+  & .post--highlight {
+    @apply animate-pulse-highlight;
+  }
+}

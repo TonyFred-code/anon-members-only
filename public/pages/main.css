@@ -2,9 +2,29 @@
 @import "./register/style.css";
 @import "./login/style.css";
 @import "./landing/style.css";
+@import "./post/create/style.css";
+@import "./home/style.css";
 
 @theme {
   --animate-shake: shake 0.4s ease-in-out;
+  --animate-pulse-highlight: pulse-highlight 4s ease-out forwards;
+
+  --color-accent: #0d9488;
+}
+
+@keyframes pulse-highlight {
+  0% {
+    box-shadow: 0 0 0 5px
+      color-mix(in srgb, var(--color-accent) 45%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 10px
+      color-mix(in srgb, var(--color-accent) 15%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 5px
+      color-mix(in srgb, var(--color-accent) 0%, transparent);
+  }
 }
 
 @keyframes shake {

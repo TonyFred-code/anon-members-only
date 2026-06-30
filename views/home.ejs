@@ -7,6 +7,7 @@
   <title>ANON MEMBERS</title>
   <link rel="stylesheet" href="/pages/shared.css" />
   <script src="/pages/shared.js" defer></script>
+  <script src="/pages/home/main.js" defer></script>
 </head>
 
 <body>
@@ -40,7 +41,7 @@
       <% if (posts && posts.length > 0) { %>
       <div class="flex flex-col gap-4 max-w-xl w-full mx-auto px-5">
         <% posts.forEach(post => { %>
-        <div class="flex flex-col gap-4 border rounded-lg p-3">
+        <div class="flex flex-col gap-4 border rounded-lg p-3" data-post-id="<%= post.post_id %>">
           <header class="flex items-center gap-3 py-2 px-3 rounded-md border">
             <% if (user) { %>
             <div class="uppercase text-sm border-2 border-dashed rounded-full p-3 flex items-center justify-center size-8 font-bold" style="
@@ -78,7 +79,7 @@
       <% } %>
 
       <% if (user) { %>
-      <a href="/create-post" class="fixed bottom-7 right-[10%]"><span class="sr-only">Create New Post</span>
+      <a href="/post/create" class="fixed bottom-7 right-[10%]"><span class="sr-only">Create New Post</span>
         <!-- TODO: add new post icon -->
         <span class="w-8 h-10 border rounded-lg inline-flex bg-blue-600"></span>
       </a>
