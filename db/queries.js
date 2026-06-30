@@ -103,6 +103,20 @@ async function getUserById(id) {
   return user;
 }
 
+async function createPost(userId, postContent) {
+  const { rows } = await pool.query(
+    `INSERT INTO posts (content, user_id)
+     VALUES ($1, $2)
+     RETURNING id;
+    `,
+    [postContent, userId]
+  );
+
+  const postId = rows[0];
+
+  return postId;
+}
+
 export {
   getDemoAdmin,
   getDemoMember,
@@ -112,4 +126,5 @@ export {
   createNewUser,
   getUserByEmail,
   getUserById,
+  createPost,
 };
