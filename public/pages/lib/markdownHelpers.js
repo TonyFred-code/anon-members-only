@@ -13,6 +13,9 @@ function renderInlineMarkdown(raw) {
   );
   // italic: _text_ — boundary can be whitespace, start/end, OR an underscore
   html = html.replace(/(^|[\s*])_(\S(?:.*?\S)?)_(?=[\s*]|$)/g, "$1<em>$2</em>");
+
+  // turn new line characters into line break element
+  html = html.replace(/\n/g, "<br>");
   return html;
 }
 
