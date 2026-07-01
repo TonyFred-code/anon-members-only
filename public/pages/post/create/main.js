@@ -172,7 +172,7 @@ async function publishPost(e) {
   publishBtn.textContent = "Loading...";
 
   try {
-    const res = await fetch("/post", {
+    const res = await fetch("/post/create", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

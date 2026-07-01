@@ -13,7 +13,7 @@ const postRouter = Router();
 
 postRouter.get("/create", requireAuth, createPostGet); // Show the create form
 postRouter.post(
-  "/",
+  "/create",
   requireAuth,
   createPostValidationRules,
   handleValidationErrors,

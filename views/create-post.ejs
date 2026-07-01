@@ -11,7 +11,7 @@
 
 <body>
   <div id="root" class="create-post__page-wrapper flex min-h-dvh flex-col py-4">
-    <form method="POST" action="/post" class="max-w-xl w-full mx-auto px-5 py-6 flex flex-col gap-3" data-view="edit">
+    <form method="POST" action="/post/create" class="max-w-xl w-full mx-auto px-5 py-6 flex flex-col gap-3" data-view="edit">
       <div id="edit-view" class="flex flex-col gap-4" data-view-name="edit">
         <%- include("partials/header.ejs", {title: "create post", backHref:
           "/home"}) %>
