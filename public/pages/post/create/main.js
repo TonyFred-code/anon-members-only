@@ -187,8 +187,6 @@ async function publishPost(e) {
       return;
     }
 
-    window.history.replaceState({}, "", "/post/create");
-
     successBanner.showModal();
     latestPostId = data.postId;
   } catch (err) {
