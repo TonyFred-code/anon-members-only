@@ -59,11 +59,32 @@
               <span>?</span>
             </span>
             <% } %>
-            <h4 class="text-base">
+            <h4 class="text-base flex-1">
               <%= getPostAuthorDisplayName(post, user) %>
             </h4>
-            <% if (user && (user.id === post.user_id || user.is_admin)) { %>
-            <!-- TODO: options menu: edit/delete -->
+            <% if (user && (user.id === post.author_id || user.is_admin)) { %>
+            <div class="relative inline-block">
+              <button type="button" class="options-menu-btn inline-flex w-full justify-center border rounded-md bg-white/10 px-1 py-px text-sm font-semibold cursor-pointer inset-ring-1 inset-ring-white/5 hover:bg-white/20">
+                <span class="sr-only">Display options menu</span>
+                <img src="/images/icons/icon-menu.svg" alt="" />
+              </button>
+              <div data-closed class="popover absolute top-full right-0 hidden w-40 origin-top-right divide-y divide-white/10 rounded-md bg-gray-800 outline-1 -outline-offset-1 outline-white/10 transition transition-discrete data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-100 data-enter:ease-out data-leave:duration-75 data-leave:ease-in">
+                <% if (user.id === post.author_id) { %>
+                <!-- Own post -->
+                <div class="py-1">
+                  <!-- Edit post link href value will be setup programmatically. -->
+                  <a href="" class="w-full block text-center cursor-pointer hover:opacity-75 edit-post px-4 py-2 text-sm text-gray-300 focus:bg-white/5 focus:text-white focus:outline-hidden">
+                    Edit
+                  </a>
+                </div>
+                <% } %>
+                <div class="py-1">
+                  <button type="button" class="w-full cursor-pointer hover:opacity-50 delete-post block px-4 py-2 text-sm text-gray-300 focus:bg-white/5 focus:text-white focus:outline-hidden">
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </div>
 
             <% } %>
           </header>
@@ -85,6 +106,21 @@
       </a>
       <% }  %>
     </section>
+
+    <dialog id="delete-post" class="flex-col gap-2 border rounded-md p-4 text-center capitalize cursor-pointer" style="background-color: #fef2f2; border-color: #dc2626">
+      <h2 class="font-bold" style="color: #dc2626">Delete Post</h2>
+      <div class="text-sm" style="color: #71717a">
+        Are you sure you want to delete this post? This action is irreversible
+      </div>
+      <div class="flex gap-2 justify-center mt-2">
+        <button type="button" id="cancel-post-deletion-btn" class="border rounded-md px-4 py-1" style="border-color: #e4e4e7">
+          cancel
+        </button>
+        <button type="button" id="confirm-post-deletion-btn" class="border rounded-md px-4 py-1 capitalize cursor-pointer" style="border-color: #0d9488; color: #0d9488">
+          confirm
+        </button>
+      </div>
+    </dialog>
   </div>
 </body>
 
