@@ -1,0 +1,43 @@
+.edit-post__page-wrapper#root {
+  & [data-view="edit"] {
+    & [data-view-name="preview"] {
+      @apply hidden;
+    }
+
+    & [data-view-name="edit"] {
+      @apply flex;
+    }
+  }
+
+  & [data-view="preview"] {
+    & [data-view-name="edit"] {
+      @apply hidden;
+    }
+
+    & [data-view-name="preview"] {
+      @apply flex;
+    }
+  }
+
+  & textarea[data-validity="invalid"] {
+    @apply border-red-600 bg-red-600/20 text-red-600 outline-red-600;
+  }
+
+  & textarea[data-validity="valid"] {
+    @apply border-green-500 bg-green-500/20;
+  }
+
+  & dialog {
+    @apply fixed inset-0 m-auto w-10/12 max-w-md;
+  }
+
+  & dialog:open {
+    @apply flex;
+  }
+
+  & dialog::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+}

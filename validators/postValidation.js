@@ -1,6 +1,6 @@
 import { body } from "express-validator";
 
-const createPostValidationRules = [
+const postValidationRules = [
   body("content")
     .customSanitizer((value) =>
       value.replace(/\r\n/g, "\n").replace(/\r/g, "\n")
@@ -13,4 +13,4 @@ const createPostValidationRules = [
     .withMessage("Post must be 300 characters or less."),
 ];
 
-export { createPostValidationRules };
+export { postValidationRules };

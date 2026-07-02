@@ -1,4 +1,4 @@
-import { createPost } from "../db/queries.js";
+import { createPost, getPostById, updatePostById } from "../db/queries.js";
 
 // CREATE POST
 
@@ -48,8 +48,60 @@ async function createPostPost(req, res) {
 }
 
 // EDIT POST
-function editPostGet(req, res) {
-  res.render("edit-post");
+async function editPostGet(req, res) {
+  const { id } = req.params;
+  const activeUser = req.user;
+
+  try {
+    const post = await getPostById(id);
+
+    if (!post || post.user_id !== activeUser?.id) {
+      req.flash("error", "You are can only edit your own posts!");
+      return res.redirect("/home");
+    }
+
+    res.render("edit-post", {
+      postId: post.id,
+      content: post.content,
+    });
+  } catch (error) {
+    console.error(error);
+    req.flash("error", error.message || "Unable to edit selected post.");
+    return res.redirect(`/home/?highlight=${id}`);
+  }
+}
+
+async function editPostPost(req, res) {
+  const { id } = req.params;
+  const activeUser = req.user;
+  const { content } = req.body;
+
+  try {
+    const updatedPostId = await updatePostById(id, activeUser?.id, content);
+
+    if (!updatePostById) {
+      return res.status(404).json({
+        errors: [
+          {
+            path: "network",
+            msg: "Post not found or unauthorized",
+          },
+        ],
+      });
+    }
+
+    return res.status(200).json({ postId: updatePostById.id });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      errors: [
+        {
+          path: "network",
+          msg: "Could not edit post",
+        },
+      ],
+    });
+  }
 }
 
 // GENERAL
@@ -58,4 +110,10 @@ function redirectToPostsFeed(req, res) {
   res.redirect("/home");
 }
 
-export { createPostGet, createPostPost, redirectToPostsFeed, editPostGet };
+export {
+  createPostGet,
+  createPostPost,
+  redirectToPostsFeed,
+  editPostGet,
+  editPostPost,
+};

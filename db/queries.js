@@ -117,6 +117,35 @@ async function createPost(userId, postContent) {
   return postId;
 }
 
+async function getPostById(postId) {
+  const { rows } = await pool.query(
+    `
+    SELECT id, content, user_id FROM posts
+    WHERE id = $1;
+    `,
+    [postId]
+  );
+
+  const post = rows[0];
+
+  return post;
+}
+
+async function updatePostById(postId, user_id, content) {
+  const { rows } = await pool.query(
+    `
+    UPDATE posts
+    SET content = $1,
+      last_updated = NOW()
+    WHERE id = $2 AND user_id = $3
+    RETURNING id;
+    `,
+    [content, postId, user_id]
+  );
+
+  return rows[0]?.id;
+}
+
 export {
   getDemoAdmin,
   getDemoMember,
@@ -127,4 +156,6 @@ export {
   getUserByEmail,
   getUserById,
   createPost,
+  getPostById,
+  updatePostById,
 };
