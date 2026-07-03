@@ -26,6 +26,7 @@ import {
   attachUserLocals,
 } from "./middleware/responseModifiers.js";
 import { postRouter } from "./routes/postRouter.js";
+import { aboutRouter } from "./routes/aboutRouter.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -67,6 +68,7 @@ app.use(attachFlashMessages);
 // Middleware to expose user locals to every view automatically
 app.use(attachUserLocals);
 
+app.use("/about", aboutRouter); // About page
 app.use("/demo", demoUserRouter); // Demo accounts
 app.use("/logout", logoutRouter); // Visiting this route logs out the user
 app.use("/membership", membershipRouter); // Membership Page
