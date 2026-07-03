@@ -1,6 +1,95 @@
 const deleteModal = document.querySelector("#delete-post");
 const confirmDelete = deleteModal.querySelector("#confirm-post-deletion-btn");
 const cancelDelete = deleteModal.querySelector("#cancel-post-deletion-btn");
+const notifContainer = document.querySelector("#notif-container");
+const notifClone = notifContainer.querySelector("[data-notif-clone]");
+
+const notifTypes = {
+  info: "info",
+  error: "error",
+  success: "success",
+};
+
+const notifTypesDetails = {
+  [notifTypes.info]: {
+    icon: "ℹ️",
+    title: "info",
+  },
+  [notifTypes.error]: {
+    icon: "",
+    title: "error",
+  },
+
+  [notifTypes.success]: {
+    icon: "",
+    title: "success",
+  },
+};
+
+function dismissNotif(notif) {
+  delete notif.dataset.showNotif;
+  setTimeout(() => {
+    notif.remove();
+  }, 300);
+}
+
+function showNotif(msg, type) {
+  const notifDetails = notifTypesDetails[type];
+
+  if (!notifDetails) return;
+
+  const clone = notifClone.cloneNode(true); // Deep copy
+  delete clone.dataset.notifClone;
+  clone.dataset.notif = type;
+
+  const headerElement = clone.querySelector("[data-notif-header]");
+  headerElement.textContent = notifDetails.title;
+
+  const msgElement = clone.querySelector("[data-notif-msg]");
+  msgElement.textContent = msg;
+
+  const progressBar = clone.querySelector("[data-notif-progress]");
+
+  const closeBtn = clone.querySelector("[data-notif-close]");
+
+  notifContainer.appendChild(clone);
+  const duration = 4000;
+
+  requestAnimationFrame(() => {
+    clone.dataset.notifShow = "";
+
+    if (progressBar) {
+      progressBar.style.transition = `transform ${duration}ms linear`;
+      progressBar.style.transform = "scaleX(0)";
+    }
+  });
+
+  const timer = setTimeout(() => {
+    dismissNotif(clone);
+  }, duration);
+
+  clone.addEventListener("click", () => {
+    clearTimeout(timer);
+    dismissNotif(clone);
+  });
+
+  if (closeBtn) {
+    closeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      clearTimeout(timer);
+      dismiss();
+    });
+  }
+}
+
+function handleServerErrors(errors) {
+  const defaultErrMsg = "Request failed, please try again!";
+  const defaultType = notifTypes.error;
+
+  errors.forEach((error) => {
+    showNotif(error.msg || defaultErrMsg, error.type || defaultType);
+  });
+}
 
 async function deletePost() {
   const postId = deleteModal.dataset.postId;
@@ -18,12 +107,23 @@ async function deletePost() {
     const data = await res.json();
 
     if (!res.ok) {
-      // TODO: Show error msg
+      console.error(data.errors);
+      handleServerErrors(data.errors);
       return;
     }
+
+    // Post confirmed deletion; now safe to update the DOM
+    const postCard = document.querySelector(`[data-post-id="${postId}"]`);
+    postCard?.remove();
+    showNotif("Post has been deleted!", notifTypes.success);
   } catch (error) {
     console.error(error);
-    // TODO: show error msg
+    handleServerErrors([
+      {
+        msg: error.msg || "Failed to delete post!",
+        type: "error",
+      },
+    ]);
   } finally {
     deleteModal.dataset.postId = "";
     deleteModal.close();
