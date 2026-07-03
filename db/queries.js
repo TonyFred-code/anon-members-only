@@ -146,6 +146,28 @@ async function updatePostById(postId, user_id, content) {
   return rows[0]?.id;
 }
 
+async function deletePost(postId, user_id) {
+  const { rows } = await pool.query(
+    `
+    DELETE FROM posts WHERE id = $1 AND user_id = $2 RETURNING id;
+    `,
+    [postId, user_id]
+  );
+
+  return rows[0]?.id;
+}
+
+async function deletePostById(postId) {
+  const { rows } = await pool.query(
+    `
+    DELETE FROM posts WHERE id = $1 RETURNING id;
+    `,
+    [postId]
+  );
+
+  return rows[0]?.id;
+}
+
 export {
   getDemoAdmin,
   getDemoMember,
@@ -158,4 +180,6 @@ export {
   createPost,
   getPostById,
   updatePostById,
+  deletePost,
+  deletePostById,
 };

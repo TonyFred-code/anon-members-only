@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   createPostGet,
   createPostPost,
+  deletePost,
   editPostGet,
   editPostPost,
   redirectToPostsFeed,
@@ -35,10 +36,7 @@ postRouter.post(
   handleValidationErrors,
   editPostPost
 ); //Actually update a post (submit) - duplicate of put method
-postRouter.delete("/:id", requireAuth, (req, res) => {
-  req.flash("info", "This route is yet to be built");
-  return res.redirect("/home");
-}); // Delete a post
+postRouter.delete("/:id", requireAuth, deletePost); // Delete a post
 postRouter.get("/", requireAuth, redirectToPostsFeed);
 
 export { postRouter };

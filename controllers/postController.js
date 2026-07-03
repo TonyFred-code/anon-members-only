@@ -1,4 +1,10 @@
-import { createPost, getPostById, updatePostById } from "../db/queries.js";
+import {
+  createPost,
+  deletePost as normalDeletePost,
+  getPostById,
+  updatePostById,
+  deletePostById as adminDeletePost,
+} from "../db/queries.js";
 
 // CREATE POST
 
@@ -104,6 +110,46 @@ async function editPostPost(req, res) {
   }
 }
 
+// DELETE POST
+
+async function deletePost(req, res) {
+  const { id } = req.params;
+  const activeUser = req.user;
+
+  try {
+    // An admin can delete any post
+    // Below admin can only delete own post
+    const deletedPostId = activeUser.is_admin
+      ? await adminDeletePost(id)
+      : await normalDeletePost(id, activeUser.id);
+
+    if (!deletedPostId) {
+      return res.status(404).json({
+        errors: [
+          {
+            path: "network",
+            msg: "Post not found or not yours to delete.",
+            type: "error",
+          },
+        ],
+      });
+    }
+
+    return res.status(200).json({ postId: id });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      errors: [
+        {
+          path: "network",
+          msg: "Could not delete post",
+          type: "error",
+        },
+      ],
+    });
+  }
+}
+
 // GENERAL
 
 function redirectToPostsFeed(req, res) {
@@ -116,4 +162,5 @@ export {
   redirectToPostsFeed,
   editPostGet,
   editPostPost,
+  deletePost,
 };
