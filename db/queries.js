@@ -45,7 +45,7 @@ async function getAllPosts() {
       users.username AS author_username
     FROM posts
     LEFT JOIN users ON posts.user_id = users.id
-    ORDER BY posts.created_at DESC;
+    ORDER BY GREATEST(posts.created_at, posts.last_updated) DESC;
     `
   );
 
