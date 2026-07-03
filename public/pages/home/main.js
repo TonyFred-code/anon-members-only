@@ -27,7 +27,7 @@ const notifTypesDetails = {
 };
 
 function dismissNotif(notif) {
-  delete notif.dataset.showNotif;
+  notif.dataset.notifShow = "false";
   setTimeout(() => {
     notif.remove();
   }, 300);
@@ -56,7 +56,7 @@ function showNotif(msg, type) {
   const duration = 4000;
 
   requestAnimationFrame(() => {
-    clone.dataset.notifShow = "";
+    clone.dataset.notifShow = "true";
 
     if (progressBar) {
       progressBar.style.transition = `transform ${duration}ms linear`;
@@ -77,7 +77,7 @@ function showNotif(msg, type) {
     closeBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       clearTimeout(timer);
-      dismiss();
+      dismissNotif(clone);
     });
   }
 }
