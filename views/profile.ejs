@@ -1,58 +1,199 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="/pages/shared.css" />
-    <script src="/pages/shared.js" defer></script>
-    <% if (user) {%>
-    <title><%= getDisplayNameFromUsername(user.username) %> | Profile</title>
 
-    <% } else { %>
-    <title>Visitor | Profile</title>
-    <% } %>
-  </head>
-  <body>
-    <div id="root">
-      <%- include("partials/header.ejs", {title: "profile"}) %> <%-
-      include("partials/flash.ejs") %>
-      <main>
-        <% if (!user) { %>
-        <section>
-          <h1>You're not logged in</h1>
-          <p>Log in or register to view your profile.</p>
-          <ul>
-            <li><a href="/login">Log in</a></li>
-            <li><a href="/register">Register</a></li>
-          </ul>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="/pages/shared.css" />
+  <script src="/pages/shared.js" defer></script>
+  <% if (user) {%>
+  <title><%= getDisplayNameFromUsername(user.username) %> | Profile</title>
+  <!-- Guest view has no interactive elements requiring main.js -->
+  <script type="module" src="/pages/profile/main.js" defer></script>
+  <% if (user.is_admin) {%>
+  <!-- Admin view specific script -->
+  <script type="module" src="/pages/profile/admin.js" defer></script>
+  <% } %>
+
+  <% } else { %>
+  <title>Visitor | Profile</title>
+  <% } %>
+</head>
+
+<body>
+  <div id="root" class="profile__page-wrapper flex justify-center">
+    <div class="max-w-xl w-full flex flex-col gap-5">
+      <%- include("partials/header.ejs", {title: "profile", backHref:
+        "/home"}) %> <%- include("partials/flash.ejs") %>
+      <main class="w-full flex flex-col gap-4 items-center">
+        <header class="flex flex-col gap-2 items-center">
+          <% if (user) { %>
+          <span class="uppercase text-3xl border-2 border-dashed border-gray-300 rounded-full p-3 flex items-center justify-center size-20 font-bold" style="
+                background-color: <%= getAvatarBgColor(user.id, user.username)
+                  %>;
+                color: <%= getAvatarTextColor(user.id, user.username) %>;
+              ">
+            <span class="leading-none align-middle"><%= getUsernameInitials(user.username) %></span>
+          </span>
+          <h1 class="capitalize text-lg font-medium"><%= user.username %></h1>
+
+          <% } else { %>
+          <span class="uppercase text-3xl border-2 border-dashed border-gray-300 rounded-full p-3 flex items-center justify-center size-20 bg-gray-100 text-gray-400">
+            <!-- TODO: add guest mode avatar -->
+            <span>?</span>
+          </span>
+          <h1 class="text-lg font-medium">You are in guest mode</h1>
+          <% } %>
+        </header>
+
+        <% if (user) { %>
+        <section data-view="options" class="flex self-center flex-col gap-3 border rounded-md p-3 w-full max-w-sm">
+          <div data-view-name="options" class="*:border *:rounded-sm *:py-2 *:px-3 *:capitalize *:text-left flex flex-col gap-3 *:cursor-pointer">
+            <button data-show-view="user-information" type="button">
+              user information
+            </button>
+
+            <button data-show-view="posts" type="button">posts</button>
+
+            <button data-show-view="settings" type="button">settings</button>
+
+            <a href="/about">about</a>
+
+            <button type="button" id="logout-btn">log out</button>
+          </div>
+          <div data-view-name="user-information" class="flex-col gap-5">
+            <div class="flex gap-3 items-center">
+              <button data-close-view class="border rounded-full size-8 p-2 text-2xl flex items-center justify-center cursor-pointer">
+                <span class="sr-only">close</span>
+                <span>&times;</span>
+              </button>
+              <h3 class="flex-1 text-lg font-medium capitalize">
+                User Information
+              </h3>
+            </div>
+            <div class="flex flex-col gap-3 *:border *:rounded *:flex *:flex-col *:py-1 *:px-2">
+              <div>
+                <span class="capitalize">username</span>
+                <span class="text-right capitalize"><%= user.username %></span>
+              </div>
+
+              <div>
+                <span class="capitalize">email address</span>
+                <span class="text-right"><%= user.email %></span>
+              </div>
+
+              <div>
+                <span class="capitalize">user status</span>
+                <span class="text-right">
+                  <% if (user.is_admin) { %>Admin <% } else if
+                    (user.is_member) { %>Member <% } else { %>Registered <% } %>
+                  <% if (user.is_demo) { %>
+                  <strong>(Demo account)</strong>
+                  <% } %>
+                </span>
+              </div>
+              <div>
+                <span class="capitalize"> anonymous tag</span>
+                <span class="text-right">
+                  <%= "anon-" + user.id.slice(0, 4) + "-" + user.id.slice(4,
+                    8) %>
+                </span>
+              </div>
+            </div>
+          </div>
+          <div data-view-name="posts" class="flex-col gap-3">
+            <div class="flex gap-3 items-center">
+              <button data-close-view class="border rounded-full size-8 p-2 text-2xl flex items-center justify-center cursor-pointer">
+                <span class="sr-only">close</span>
+                <span>&times;</span>
+              </button>
+              <h3 class="flex-1 text-lg font-medium capitalize">
+                Your posts
+              </h3>
+            </div>
+            <% if (typeof posts !== "undefined" && posts && posts.length > 0)
+              { %>
+            <div class="flex flex-col gap-4">
+              <% posts.forEach((post) => { %>
+              <div class="border rounded-md p-2 flex flex-col gap-2">
+                <div class="border rounded-md py-2 px-4 w-full italic opacity-70 text-end" title="<%= getExactDateTimeFormat(post.last_updated) %>">
+                  <%= getRelativeDateFormat(post.last_updated) %>
+                </div>
+                <div>
+                  <%= post.content %>
+                </div>
+                <div class="flex gap-3 *:flex-1 *:py-2 *:px-3 *:capitalize *:cursor-pointer *:border *:rounded *:text-center">
+                  <a href="/post/<%= post.id %>/edit">edit</a><button type="button">delete</button>
+                </div>
+              </div>
+              <% }) %>
+            </div>
+            <% } else { %>
+            <div>
+              <p>You are yet to create any post</p>
+              <a href="/post/create">Create Post</a>
+            </div>
+            <% } %>
+          </div>
+          <div data-view-name="settings" class="flex-col gap-4">
+            <div class="flex gap-3 items-center">
+              <button data-close-view class="border rounded-full size-8 p-2 text-2xl flex items-center justify-center cursor-pointer">
+                <span class="sr-only">close</span>
+                <span>&times;</span>
+              </button>
+              <h3 class="flex-1 text-lg font-medium capitalize">Settings</h3>
+            </div>
+            <div class="flex flex-col *:text-left *:py-2 *:px-4 *:rounded *:border gap-4">
+              <% if (user.is_admin) { %>
+              <button type="button" id="referral-code-modal-btn">
+                referral code
+              </button>
+              <% } else if (user.is_member) { %>
+              <a href="/upgrade/admin">Admin Registration</a>
+              <% } else {%>
+              <a href="/upgrade/member">Membership Registration</a>
+              <% }%>
+              <button type="button">delete account</button>
+              <button type="button">delete posts</button>
+            </div>
+          </div>
         </section>
         <% } else { %>
-        <section>
-          <h1><%= user.username %></h1>
-
-          <ul>
-            <li>
-              Email:
-              <%= user.email %>
-            </li>
-            <li>
-              Role:
-              <% if (user.is_admin) { %>Admin
-              <% } else if (user.is_member) { %>Member
-              <% } else { %>Registered
-              <% } %>
-            </li>
-            <% if (user.is_demo) { %>
-            <li><strong>Demo account</strong></li>
-            <% } %>
-          </ul>
-
-          <form action="/logout" method="POST">
-            <button type="submit">Log out</button>
-          </form>
+        <section class="flex self-center flex-col gap-3 border rounded-md p-3 w-full max-w-sm *:border *:rounded-sm *:py-2 *:px-3 *:capitalize">
+          <a href="/about">about</a>
+          <a href="/register">register</a>
+          <a href="/login">log in</a>
         </section>
         <% } %>
       </main>
     </div>
-  </body>
+    <dialog id="logout-modal" class="flex-col gap-2 border rounded-md p-4 text-center">
+      <h2 class="font-bold text-lg w-full border-b">Leaving Us?</h2>
+      <p>Are you sure you want to log out?</p>
+      <form action="/logout" method="POST" class="flex gap-4 items-center *:border *:rounded *:py-2 *:px-4 *:cursor-pointer *:flex-1">
+        <button type="button" id="cancel">Cancel</button>
+        <button type="submit" id="confirm">Log out</button>
+      </form>
+    </dialog>
+
+    <% if (user && user.is_admin) { %>
+    <dialog id="referral-code-modal" class="flex-col gap-2 border rounded-md p-4 text-center capitalize cursor-pointer" data-referral-code="<%= referralCode.code %>">
+      <h2 class="font-bold">Referral Code</h2>
+      <div class="rounded p-2 border">
+        <span><%= referralCode.code %></span>
+        <button type="button" id="copy-code">copy</button>
+      </div>
+      <p>
+        Number of uses left: <%= referralCode.max_uses - referralCode.uses %>
+      </p>
+      <div class="flex gap-2 justify-center mt-2">
+        <button type="button" id="close-referral-code-modal" class="border rounded-md px-4 py-1" style="border-color: #e4e4e7">
+          cancel
+        </button>
+      </div>
+    </dialog>
+    <% } %>
+  </div>
+</body>
+
 </html>

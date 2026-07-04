@@ -168,6 +168,30 @@ async function deletePostById(postId) {
   return rows[0]?.id;
 }
 
+async function getUserPosts(userId) {
+  const { rows } = await pool.query(
+    `
+    SELECT id, content, last_updated, created_at FROM posts 
+    WHERE user_id = $1;
+    `,
+    [userId]
+  );
+
+  return rows;
+}
+
+async function getReferralCode(userId) {
+  const { rows } = await pool.query(
+    `
+    SELECT code, uses, max_uses, valid, created_at FROM referral_codes
+    WHERE admin_id = $1;
+    `,
+    [userId]
+  );
+
+  return rows[0];
+}
+
 export {
   getDemoAdmin,
   getDemoMember,
@@ -182,4 +206,6 @@ export {
   updatePostById,
   deletePost,
   deletePostById,
+  getUserPosts,
+  getReferralCode,
 };

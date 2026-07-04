@@ -5,6 +5,7 @@
 @import "./post/create/style.css";
 @import "./home/style.css";
 @import "./post/edit/style.css";
+@import "./profile/style.css";
 
 @theme {
   --animate-shake: shake 0.4s ease-in-out;

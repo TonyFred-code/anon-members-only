@@ -1,0 +1,45 @@
+#root.profile__page-wrapper {
+  & [data-view] {
+    & [data-view-name] {
+      @apply hidden;
+    }
+  }
+
+  & [data-view="options"] {
+    & [data-view-name="options"] {
+      @apply flex;
+    }
+  }
+
+  & [data-view="user-information"] {
+    & [data-view-name="user-information"] {
+      @apply flex;
+    }
+  }
+
+  & [data-view="posts"] {
+    & [data-view-name="posts"] {
+      @apply flex;
+    }
+  }
+
+  & [data-view="settings"] {
+    & [data-view-name="settings"] {
+      @apply flex;
+    }
+  }
+
+  & dialog {
+    @apply fixed inset-0 m-auto w-10/12 max-w-md;
+  }
+
+  & dialog:open {
+    @apply flex;
+  }
+
+  & dialog::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+}
