@@ -11,9 +11,7 @@ import { indexRouter } from "./routes/indexRouter.js";
 import { loginRouter } from "./routes/loginRouter.js";
 import { registerRouter } from "./routes/registerRouter.js";
 import { profileRouter } from "./routes/profileRouter.js";
-import { adminRegistrationRouter } from "./routes/adminRegistrationRouter.js";
 import { homeRouter } from "./routes/homeRouter.js";
-import { membershipRouter } from "./routes/membershipRouter.js";
 import pool from "./db/pool.js";
 import { logoutRouter } from "./routes/logoutRouter.js";
 import { demoUserRouter } from "./routes/demoUserRouter.js";
@@ -27,6 +25,7 @@ import {
 } from "./middleware/responseModifiers.js";
 import { postRouter } from "./routes/postRouter.js";
 import { aboutRouter } from "./routes/aboutRouter.js";
+import { roleUpgradeRouter } from "./routes/roleUpgradeRouter.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -71,13 +70,12 @@ app.use(attachUserLocals);
 app.use("/about", aboutRouter); // About page
 app.use("/demo", demoUserRouter); // Demo accounts
 app.use("/logout", logoutRouter); // Visiting this route logs out the user
-app.use("/membership", membershipRouter); // Membership Page
 app.use("/home", homeRouter); // Home Page (Posts Feed)
-app.use("/admin-registration", adminRegistrationRouter); // Admin Registration Page
 app.use("/profile", profileRouter); // Profile page
 app.use("/register", registerRouter); // Register Page
 app.use("/login", loginRouter); // Log In Page
 app.use("/post", postRouter); // All post related Page
+app.use("/upgrade", roleUpgradeRouter); // Role upgrade
 app.use("/", indexRouter); // Landing Page
 
 // PAGE NOT FOUND MIDDLEWARE
