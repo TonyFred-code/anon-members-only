@@ -50,7 +50,7 @@ async function main() {
       CREATE TABLE IF NOT EXISTS "referral_codes" (
         "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
         "code" varchar(8) UNIQUE NOT NULL,
-        "admin_id" uuid,
+        "admin_id" uuid UNIQUE NOT NULL,
         "uses" integer DEFAULT 0,
         "max_uses" integer DEFAULT 5,
         "valid" boolean DEFAULT true,
