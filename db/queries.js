@@ -1,3 +1,4 @@
+import { STATUS_CODES } from "../constants/postStatus.js";
 import pool from "./pool.js";
 
 async function getDemoRegular() {
@@ -149,23 +150,54 @@ async function updatePostById(postId, user_id, content) {
 async function deletePost(postId, user_id) {
   const { rows } = await pool.query(
     `
-    DELETE FROM posts WHERE id = $1 AND user_id = $2 RETURNING id;
+  WITH deleted AS (
+  DELETE FROM posts
+  WHERE id = $1 AND user_id = $2
+  RETURNING id
+  ),
+  exists_check AS (
+    SELECT id FROM posts WHERE id = $1
+  )
+  SELECT
+    CASE
+      WHEN (SELECT id FROM deleted) IS NOT NULL THEN $3
+      WHEN (SELECT id FROM exists_check) IS NULL THEN $4
+      ELSE $5
+    END AS status;
     `,
-    [postId, user_id]
+    [
+      postId,
+      user_id,
+      STATUS_CODES.DELETED,
+      STATUS_CODES.NOT_FOUND,
+      STATUS_CODES.FORBIDDEN,
+    ]
   );
 
-  return rows[0]?.id;
+  return rows[0]?.status;
 }
 
 async function deletePostById(postId) {
   const { rows } = await pool.query(
     `
-    DELETE FROM posts WHERE id = $1 RETURNING id;
+  WITH deleted AS (
+  DELETE FROM posts
+  WHERE id = $1
+  RETURNING id
+  ),
+  exists_check AS (
+    SELECT id FROM posts WHERE id = $1
+  )
+  SELECT
+    CASE
+      WHEN (SELECT id FROM deleted) IS NOT NULL THEN $2
+      WHEN (SELECT id FROM exists_check) IS NULL THEN $3
+    END AS status;
     `,
-    [postId]
+    [postId, STATUS_CODES.DELETED, STATUS_CODES.NOT_FOUND]
   );
 
-  return rows[0]?.id;
+  return rows[0]?.status;
 }
 
 async function getUserPosts(userId) {

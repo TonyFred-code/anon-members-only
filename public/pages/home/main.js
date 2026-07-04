@@ -26,6 +26,12 @@ const notifTypesDetails = {
   },
 };
 
+const STATUS_CODES = {
+  NOT_FOUND: "not_found",
+  DELETED: "deleted",
+  FORBIDDEN: "forbidden",
+};
+
 function dismissNotif(notif) {
   notif.dataset.notifShow = "false";
   setTimeout(() => {
@@ -115,7 +121,12 @@ async function deletePost() {
     // Post confirmed deletion; now safe to update the DOM
     const postCard = document.querySelector(`[data-post-id="${postId}"]`);
     postCard?.remove();
-    showNotif("Post has been deleted!", notifTypes.success);
+
+    if (data.status === STATUS_CODES.NOT_FOUND) {
+      showNotif("Post does not exist!", notifTypes.success);
+    } else {
+      showNotif("Post has been deleted!", notifTypes.success);
+    }
   } catch (error) {
     console.error(error);
     handleServerErrors([

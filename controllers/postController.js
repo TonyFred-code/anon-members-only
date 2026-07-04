@@ -1,3 +1,4 @@
+import { STATUS_CODES } from "../constants/postStatus.js";
 import {
   createPost,
   deletePost as normalDeletePost,
@@ -117,25 +118,64 @@ async function deletePost(req, res) {
   const activeUser = req.user;
 
   try {
-    // An admin can delete any post
-    // Below admin can only delete own post
-    const deletedPostId = activeUser.is_admin
-      ? await adminDeletePost(id)
-      : await normalDeletePost(id, activeUser.id);
+    if (activeUser.is_admin) {
+      const status = await adminDeletePost(id);
 
-    if (!deletedPostId) {
-      return res.status(404).json({
+      // Post exists or is deleted is rendered the same way
+      if (
+        status === STATUS_CODES.NOT_FOUND ||
+        status === STATUS_CODES.DELETED
+      ) {
+        return res.status(200).json({
+          postId: id,
+          status,
+        });
+      }
+
+      // FALLBACK
+      return res.status(500).json({
         errors: [
           {
             path: "network",
-            msg: "Post not found or not yours to delete.",
+            msg: "Unexpected delete status",
             type: "error",
           },
         ],
       });
-    }
+    } else {
+      const status = await normalDeletePost(id, activeUser.id);
 
-    return res.status(200).json({ postId: id });
+      switch (status) {
+        case STATUS_CODES.FORBIDDEN:
+          return res.status(403).json({
+            errors: [
+              {
+                path: "network",
+                msg: "Post not yours to delete",
+                type: "error",
+              },
+            ],
+          });
+
+        case STATUS_CODES.NOT_FOUND:
+        case STATUS_CODES.DELETED:
+          return res.status(200).json({
+            postId: id,
+            status,
+          });
+        default:
+          // FALLBACK
+          return res.status(500).json({
+            errors: [
+              {
+                path: "network",
+                msg: "Unexpected delete status",
+                type: "error",
+              },
+            ],
+          });
+      }
+    }
   } catch (error) {
     console.error(error);
     return res.status(500).json({
