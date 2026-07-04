@@ -2,7 +2,7 @@ const deleteModal = document.querySelector("#delete-post");
 const confirmDelete = deleteModal.querySelector("#confirm-post-deletion-btn");
 const cancelDelete = deleteModal.querySelector("#cancel-post-deletion-btn");
 const notifContainer = document.querySelector("#notif-container");
-const notifClone = notifContainer.querySelector("[data-notif-clone]");
+const notifTemplate = document.getElementById("notif-template");
 
 const notifTypes = {
   info: "info",
@@ -44,8 +44,7 @@ function showNotif(msg, type) {
 
   if (!notifDetails) return;
 
-  const clone = notifClone.cloneNode(true); // Deep copy
-  delete clone.dataset.notifClone;
+  const clone = notifTemplate.content.cloneNode(true).firstElementChild; // Deep copy
   clone.dataset.notif = type;
 
   const headerElement = clone.querySelector("[data-notif-header]");

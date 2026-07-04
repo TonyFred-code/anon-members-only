@@ -17,10 +17,6 @@
     backdrop-filter: blur(4px);
   }
 
-  & [data-notif-clone] {
-    @apply hidden;
-  }
-
   & [data-notif] {
     & [data-notif-icon] {
       @apply mt-0.5 text-base;
