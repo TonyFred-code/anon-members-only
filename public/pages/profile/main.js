@@ -221,9 +221,21 @@ showModalBtn.addEventListener("click", showLogoutModal);
 cancelLogoutBtn.addEventListener("click", closeLogoutModal);
 
 document.addEventListener("keydown", (e) => {
+  if (deleteModal.open) {
+    deleteModal.close();
+    return; // Only close modal if open without view change
+  }
+
   if (e.key === "Escape") {
     changeView("options");
     // Escape key always switches back to the options view
+  }
+});
+
+deleteModal.addEventListener("click", (e) => {
+  if (e.target === deleteModal) {
+    deleteModal.close();
+    // Close modal when clicking the backdrop
   }
 });
 
