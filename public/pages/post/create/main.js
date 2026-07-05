@@ -264,4 +264,37 @@ document.querySelector("#view-post-btn").addEventListener("click", () => {
   window.location.href = `/home?highlight=${latestPostId}`;
 });
 
+failBanner.addEventListener("click", (e) => {
+  if (e.target === failBanner) {
+    failBanner.classList.add("animate-shake");
+  }
+});
+
+successBanner.addEventListener("click", (e) => {
+  if (e.target === successBanner) {
+    successBanner.classList.add("animate-shake");
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    e.preventDefault();
+    if (failBanner.open) {
+      failBanner.classList.add("animate-shake");
+    }
+
+    if (successBanner.open) {
+      successBanner.classList.add("animate-shake");
+    }
+  }
+});
+
+failBanner.addEventListener("animationend", () => {
+  failBanner.classList.remove("animate-shake");
+});
+
+successBanner.addEventListener("animationend", () => {
+  successBanner.classList.remove("animate-shake");
+});
+
 updateCount();
