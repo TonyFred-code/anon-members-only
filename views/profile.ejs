@@ -24,7 +24,8 @@
   <div id="root" class="profile__page-wrapper flex justify-center">
     <div class="max-w-xl w-full flex flex-col gap-5">
       <%- include("partials/header.ejs", {title: "profile", backHref:
-        "/home"}) %> <%- include("partials/flash.ejs") %>
+        "/home"}) %> <%- include("partials/flash.ejs") %> <% if (user) { %> <%-
+        include("partials/notif.ejs") %> <% } %>
       <main class="w-full flex flex-col gap-4 items-center">
         <header class="flex flex-col gap-2 items-center">
           <% if (user) { %>
@@ -115,7 +116,7 @@
               { %>
             <div class="flex flex-col gap-4">
               <% posts.forEach((post) => { %>
-              <div class="border rounded-md p-2 flex flex-col gap-2">
+              <div class="border rounded-md p-2 flex flex-col gap-2" data-post-id="<%= post.id %>">
                 <div class="border rounded-md py-2 px-4 w-full italic opacity-70 text-end" title="<%= getExactDateTimeFormat(post.last_updated) %>">
                   <%= getRelativeDateFormat(post.last_updated) %>
                 </div>
@@ -123,7 +124,7 @@
                   <%= post.content %>
                 </div>
                 <div class="flex gap-3 *:flex-1 *:py-2 *:px-3 *:capitalize *:cursor-pointer *:border *:rounded *:text-center">
-                  <a href="/post/<%= post.id %>/edit">edit</a><button type="button">delete</button>
+                  <a href="/post/<%= post.id %>/edit">edit</a><button type="button" class="delete-post">delete</button>
                 </div>
               </div>
               <% }) %>
@@ -167,6 +168,7 @@
         <% } %>
       </main>
     </div>
+    <% if (user) { %>
     <dialog id="logout-modal" class="flex-col gap-2 border rounded-md p-4 text-center">
       <h2 class="font-bold text-lg w-full border-b">Leaving Us?</h2>
       <p>Are you sure you want to log out?</p>
@@ -175,6 +177,22 @@
         <button type="submit" id="confirm">Log out</button>
       </form>
     </dialog>
+
+    <dialog id="delete-post" class="flex-col gap-2 border rounded-md p-4 text-center capitalize cursor-pointer" style="background-color: #fef2f2; border-color: #dc2626">
+      <h2 class="font-bold" style="color: #dc2626">Delete Post</h2>
+      <div class="text-sm" style="color: #71717a">
+        Are you sure you want to delete this post? This action is irreversible
+      </div>
+      <div class="flex gap-2 justify-center mt-2">
+        <button type="button" id="cancel-post-deletion-btn" class="border rounded-md px-4 py-1" style="border-color: #e4e4e7">
+          cancel
+        </button>
+        <button type="button" id="confirm-post-deletion-btn" class="border rounded-md px-4 py-1 capitalize cursor-pointer" style="border-color: #0d9488; color: #0d9488">
+          confirm
+        </button>
+      </div>
+    </dialog>
+    <% } %>
 
     <% if (user && user.is_admin) { %>
     <dialog id="referral-code-modal" class="flex-col gap-2 border rounded-md p-4 text-center capitalize cursor-pointer" data-referral-code="<%= referralCode.code %>">
