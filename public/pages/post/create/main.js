@@ -229,9 +229,6 @@ document.getElementById("retry-btn").addEventListener("click", () => {
 document
   .getElementById("new-post-btn-success")
   .addEventListener("click", resetForm);
-document
-  .getElementById("new-post-btn-fail")
-  .addEventListener("click", resetForm);
 
 textarea.addEventListener("input", updateCount);
 
