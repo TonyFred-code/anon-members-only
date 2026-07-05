@@ -40,9 +40,30 @@ function requireMember(req, res, next) {
   next();
 }
 
+function requireNonDemo(req, res, next) {
+  if (req.user?.is_demo) {
+    if (req.accepts("json")) {
+      return res.status(403).json({
+        errors: [
+          {
+            path: "network",
+            msg: "Demo accounts cannot perform this action",
+          },
+        ],
+      });
+    }
+
+    req.flash("info", "Demo accounts cannot perform this action");
+    return res.redirect("/home");
+  }
+
+  next();
+}
+
 export {
   enforceUserLoggedOut,
   requireAuth,
   requireMember,
   redirectIfAuthenticated,
+  requireNonDemo,
 };

@@ -7,7 +7,7 @@ import {
   editPostPost,
   redirectToPostsFeed,
 } from "../controllers/postController.js";
-import { requireAuth } from "../middleware/authGuards.js";
+import { requireAuth, requireNonDemo } from "../middleware/authGuards.js";
 import { postValidationRules } from "../validators/postValidation.js";
 import { handleValidationErrors } from "../middleware/validationHandlers.js";
 
@@ -17,6 +17,7 @@ postRouter.get("/create", requireAuth, createPostGet); // Show the create form
 postRouter.post(
   "/create",
   requireAuth,
+  requireNonDemo,
   postValidationRules,
   handleValidationErrors,
   createPostPost
@@ -25,6 +26,7 @@ postRouter.get("/:id/edit", requireAuth, editPostGet); // Show the edit form for
 postRouter.put(
   "/:id",
   requireAuth,
+  requireNonDemo,
   postValidationRules,
   handleValidationErrors,
   editPostPost
@@ -32,11 +34,12 @@ postRouter.put(
 postRouter.post(
   "/:id",
   requireAuth,
+  requireNonDemo,
   postValidationRules,
   handleValidationErrors,
   editPostPost
 ); //Actually update a post (submit) - duplicate of put method
-postRouter.delete("/:id", requireAuth, deletePost); // Delete a post
+postRouter.delete("/:id", requireAuth, requireNonDemo, deletePost); // Delete a post
 postRouter.get("/", requireAuth, redirectToPostsFeed);
 
 export { postRouter };
