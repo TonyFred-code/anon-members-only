@@ -110,7 +110,11 @@ emailInput.addEventListener("input", () => {
   if (fieldErrVisible.network) hideFieldError("network");
 });
 
-emailInput.addEventListener("blur", () => {
+emailInput.addEventListener("blur", (e) => {
+  if (e.relatedTarget && e.relatedTarget.href) {
+    return;
+  }
+
   if (
     !emailInput.value ||
     (emailInput.value && !isEmailAddressValid(emailInput.value))
@@ -123,7 +127,11 @@ emailInput.addEventListener("blur", () => {
   }
 });
 
-passwordInput.addEventListener("blur", () => {
+passwordInput.addEventListener("blur", (e) => {
+  if (e.relatedTarget && e.relatedTarget.href) {
+    return;
+  }
+
   if (!passwordInput.value) {
     showFieldError("password", "This field is required");
     reportInputValidity("password", false);

@@ -196,7 +196,11 @@ function togglePasswordVisibility(visible) {
   togglePasswordVisibilityCheckbox.checked = visible;
 }
 
-async function checkEmailUniqueAndValid() {
+async function checkEmailUniqueAndValid(e) {
+  if (e.relatedTarget && e.relatedTarget.href) {
+    return;
+  }
+
   const emailValid = isEmailAddressValid(emailInput.value);
   reportInputValidity("email", emailValid);
 
@@ -264,7 +268,10 @@ passwordInput.addEventListener("input", () => {
   updateRequirements(passwordInput.value);
 });
 
-passwordInput.addEventListener("blur", () => {
+passwordInput.addEventListener("blur", (e) => {
+  if (e.relatedTarget && e.relatedTarget.href) {
+    return;
+  }
   updatePasswordReqVisibility();
   const isStrongPassword = meetsPasswordStrengthRequirements(
     passwordInput.value
@@ -307,7 +314,10 @@ confirmPasswordInput.addEventListener("focus", () => {
   clearInputValidityReport("confirmPassword");
 });
 
-confirmPasswordInput.addEventListener("blur", () => {
+confirmPasswordInput.addEventListener("blur", (e) => {
+  if (e.relatedTarget && e.relatedTarget.href) {
+    return;
+  }
   const isStrongPassword = meetsPasswordStrengthRequirements(
     passwordInput.value
   );
