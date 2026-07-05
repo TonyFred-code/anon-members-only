@@ -13,6 +13,8 @@ const deleteModal = document.querySelector("dialog#delete-post");
 const confirmDelete = deleteModal.querySelector("#confirm-post-deletion-btn");
 const cancelDelete = deleteModal.querySelector("#cancel-post-deletion-btn");
 
+const referralCodeModal = document.querySelector("dialog#referral-code-modal");
+
 const STATUS_CODES = {
   NOT_FOUND: "not_found",
   DELETED: "deleted",
@@ -226,10 +228,23 @@ document.addEventListener("keydown", (e) => {
       deleteModal.close();
       return; // Only close modal if open without view change
     }
+
+    if (referralCodeModal && referralCodeModal.open) {
+      referralCodeModal.close();
+      return;
+    }
     changeView("options");
     // Escape key always switches back to the options view
   }
 });
+
+if (referralCodeModal) {
+  referralCodeModal.addEventListener("click", (e) => {
+    if (e.target === referralCodeModal) {
+      referralCodeModal.close();
+    } // Close modal when clicking the backdrop
+  });
+}
 
 deleteModal.addEventListener("click", (e) => {
   if (e.target === deleteModal) {
