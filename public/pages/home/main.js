@@ -151,7 +151,6 @@ function activatePostActions() {
   const posts = document.querySelectorAll("[data-post-id]");
 
   posts.forEach((post) => {
-    const editLink = post.querySelector(".edit-post");
     const deleteBtn = post.querySelector(".delete-post");
     const popover = post.querySelector(".popover");
     const toggleOptionsBtn = post.querySelector(".options-menu-btn");
@@ -185,10 +184,6 @@ function activatePostActions() {
         closePopover();
       }
     });
-
-    if (editLink) {
-      editLink.href = `/post/${postId}/edit`;
-    }
 
     if (deleteBtn) {
       deleteBtn.addEventListener("click", () => {

@@ -73,8 +73,7 @@
                 <% if (user.id === post.author_id) { %>
                 <!-- Own post -->
                 <div class="py-1">
-                  <!-- Edit post link href value will be setup programmatically. -->
-                  <a href="" class="w-full block text-center cursor-pointer hover:opacity-75 edit-post px-4 py-2 text-sm text-gray-300 focus:bg-white/5 focus:text-white focus:outline-hidden">
+                  <a href="/post/<%= post.post_id %>/edit" class="w-full block text-center cursor-pointer hover:opacity-75 edit-post px-4 py-2 text-sm text-gray-300 focus:bg-white/5 focus:text-white focus:outline-hidden">
                     Edit
                   </a>
                 </div>
