@@ -129,13 +129,13 @@ async function main() {
     console.log("🌱 Seeding demo and default accounts...");
     const demoAdminPassword = await bcrypt.hash("DemoAdmin1!", saltRounds);
     const demoMemberPassword = await bcrypt.hash("DemoMember1!", saltRounds);
-    const demoRegularPassword = await bcrypt.hash("Seeded1234!", saltRounds);
+    const demoRegularPassword = await bcrypt.hash("DemoRegular1!", saltRounds);
 
     // Regular Demo seeded user
     const demoRegularUser = await client.query(
       `
       INSERT INTO users (email, username, password, is_demo)
-      VALUES ('ghost@anonpost.com', 'silent-ghost-4921', $1, true)
+      VALUES ('demo.regular@anonpost.com', 'silent-ghost-0000', $1, true)
       ON CONFLICT (email) DO NOTHING
       RETURNING id;
     `,
@@ -234,6 +234,7 @@ async function main() {
     console.log("📋 Demo account credentials:");
     console.log("   Admin  → demo.admin@anonpost.com  / DemoAdmin1!");
     console.log("   Member → demo.member@anonpost.com / DemoMember1!");
+    console.log("   Regular → demo.regular@anonpost.com / DemoRegular1!");
     console.log("   Referral code: D4A7R3K9");
     console.log("");
     console.log("🎉 Your clubhouse is ready!");
