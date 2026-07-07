@@ -192,7 +192,7 @@ async function main() {
     await client.query(
       `
       INSERT INTO referral_codes (code, admin_id, max_uses)
-      VALUES ('ANON-VIP', $1, 999)
+      VALUES ('D4A7R3K9', $1, 999)
       ON CONFLICT (code) DO NOTHING;
     `,
       [adminId]
@@ -234,7 +234,7 @@ async function main() {
     console.log("📋 Demo account credentials:");
     console.log("   Admin  → demo.admin@anonpost.com  / DemoAdmin1!");
     console.log("   Member → demo.member@anonpost.com / DemoMember1!");
-    console.log("   Referral code: ANON-VIP");
+    console.log("   Referral code: D4A7R3K9");
     console.log("");
     console.log("🎉 Your clubhouse is ready!");
   } catch (error) {
