@@ -1,4 +1,5 @@
 import { STATUS_CODES } from "../constants/postStatus.js";
+import { REFERRAL_STATUS_CODES } from "../constants/referralCodeStatus.js";
 import pool from "./pool.js";
 
 async function getDemoRegular() {
@@ -224,6 +225,46 @@ async function getReferralCode(userId) {
   return rows[0];
 }
 
+async function upgradeUserToMember(userId, referralCode) {
+  const { rows } = await pool.query(
+    `
+    WITH is_member_check AS (
+  SELECT is_member FROM users
+  WHERE id = $1 AND is_member = false
+),
+  is_valid_code_update AS (
+  UPDATE referral_codes
+     SET uses = uses + 1,
+         valid = (uses + 1 < max_uses)
+     WHERE (SELECT 1 FROM is_member_check) IS NOT NULL AND code = $2 AND valid = true AND uses < max_uses
+     RETURNING *
+  ),
+  is_valid_membership_update AS (
+  UPDATE users SET is_member = true WHERE (SELECT 1 FROM is_valid_code_update) IS NOT NULL AND id = $1
+  RETURNING id
+  )
+
+  SELECT
+    CASE
+      WHEN (SELECT is_member FROM is_member_check) IS NULL THEN $3
+      WHEN (SELECT id FROM is_valid_code_update) IS NULL THEN $4
+      WHEN (SELECT id FROM is_valid_membership_update) IS NOT NULL THEN $5
+      ELSE $6
+    END AS status;
+    `,
+    [
+      userId,
+      referralCode,
+      REFERRAL_STATUS_CODES.ALREADY_MEMBER,
+      REFERRAL_STATUS_CODES.INVALID_OR_EXHAUSTED_CODE,
+      REFERRAL_STATUS_CODES.SUCCESS,
+      REFERRAL_STATUS_CODES.FAILED,
+    ]
+  );
+
+  return rows[0]?.status;
+}
+
 export {
   getDemoAdmin,
   getDemoMember,
@@ -240,4 +281,5 @@ export {
   deletePostById,
   getUserPosts,
   getReferralCode,
+  upgradeUserToMember,
 };
