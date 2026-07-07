@@ -21,6 +21,13 @@ function redirectIfAuthenticated(req, res, next) {
   return res.redirect("/home");
 }
 
+function redirectIfMember(req, res, next) {
+  if (!req.user?.is_member) return next();
+
+  req.flash("info", "You are already a member!");
+  return res.redirect("/profile");
+}
+
 function requireAuth(req, res, next) {
   if (!req.user) {
     req.session.redirectTo = req.originalUrl; // Allows intended destination redirect
@@ -66,4 +73,5 @@ export {
   requireMember,
   redirectIfAuthenticated,
   requireNonDemo,
+  redirectIfMember,
 };
