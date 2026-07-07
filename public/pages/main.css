@@ -6,6 +6,7 @@
 @import "./home/style.css";
 @import "./post/edit/style.css";
 @import "./profile/style.css";
+@import "./role-upgrade/membership/style.css";
 
 @theme {
   --animate-shake: shake 0.4s ease-in-out;

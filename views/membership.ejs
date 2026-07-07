@@ -1,25 +1,120 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Membership</title>
-  </head>
-  <body>
-    <div id="root">
-      <%- include("partials/header.ejs", {title: "membership"}) %>
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="/pages/shared.css" />
+  <title>Membership</title>
+  <script src="/pages/role-upgrade/membership/main.js" defer></script>
+</head>
+
+<body>
+  <div id="root" class="membership__page-wrapper flex">
+    <div class="flex flex-col gap-4 md:py-4 mx-auto max-w-lg w-full">
+      <%- include("partials/header.ejs", {title: "membership", backHref:
+        "/profile"}) %>
       <main>
         <header>
-          <p>Request to become a true anon clubhouse member</p>
-        </header>
-        <form action="/membership" method="post">
-          <div>
-            <label for="referral_code">Admin Referral Code:</label>
-            <input type="password" name="referral_code" id="referral_code" />
+          <div class="flex flex-col gap-2 items-center">
+            <span class="uppercase text-3xl border-2 border-dashed border-gray-300 rounded-full p-3 flex items-center justify-center size-20 font-bold" style="
+                  background-color: <%= getAvatarBgColor(user.id, user.username)
+                    %>;
+                  color: <%= getAvatarTextColor(user.id, user.username) %>;
+                ">
+              <span class="leading-none align-middle"><%= getUsernameInitials(user.username) %></span>
+            </span>
+            <span class="capitalize text-lg font-medium"><%= user.username %></span>
           </div>
-          <button type="submit">submit</button>
+          <p class="text-gray-500">
+            Request to become a true anon clubhouse member
+          </p>
+          <button type="button" id="help-btn" class="text-teal-600 font-medium underline cursor-pointer hover:">
+            Need help?
+          </button>
+        </header>
+        <form class="flex flex-col gap-4 py-4" action="/upgrade/member" method="post">
+          <div class="flex flex-col gap-2">
+            <span data-field-info class="text-sm hidden text-sky-700 bg-sky-50 border border-sky-200 rounded-md px-3 py-2"></span>
+            <label for="referral_code">Admin Referral Code:</label>
+            <div id="referral-code__container" class="flex gap-x-2 items-center self-center *:rounded *:outline-none *:text-center *:border *:px-2 *:max-w-10 *:flex-1 *:py-2.5 *:border-gray-500 *:focus:border-teal-600 *:focus:placeholder:text-transparent *:focus:border-2">
+              <input type="text" placeholder="A" maxlength="8" name="referralCode-0" id="referral-code-0" />
+              <input type="text" placeholder="2" maxlength="8" name="referralCode-1" id="referral-code-1" />
+              <input type="text" placeholder="B" maxlength="8" name="referralCode-2" id="referral-code-2" />
+              <input type="text" placeholder="4" maxlength="8" name="referralCode-3" id="referral-code-3" />
+              <input type="text" placeholder="C" maxlength="8" name="referralCode-4" id="referral-code-4" />
+              <input type="text" placeholder="6" maxlength="8" name="referralCode-5" id="referral-code-5" />
+              <input type="text" placeholder="D" maxlength="8" name="referralCode-6" id="referral-code-6" />
+              <input type="text" placeholder="8" maxlength="8" name="referralCode-7" id="referral-code-7" />
+              <input type="hidden" name="referralCode" id="referral-code-value" />
+            </div>
+          </div>
+          <div class="flex justify-center">
+            <button class="border rounded-md cursor-pointer py-2 px-8 capitalize" id="submit-btn" type="submit">
+              submit
+            </button>
+          </div>
         </form>
       </main>
     </div>
-  </body>
+
+    <dialog id="info-modal" class="flex-col gap-2 border rounded-md p-4 text-center cursor-pointer" style="background-color: #fef2f2; border-color: #dc2626">
+      <h2 class="font-bold capitalize" style="color: #dc2626">
+        Helpful Information
+      </h2>
+      <div class="text-sm" style="color: #71717a">
+        <p>
+          Don't have an Admin Referral Code yet? Here's
+          <a href="/about" target="_blank">how to become a Member and get one</a>
+        </p>
+        <p>
+          Wondering what you actually unlock? Take a look at our
+          <a href="/about" target="_blank">community tiers</a>
+        </p>
+      </div>
+      <div class="flex justify-end mt-2">
+        <button type="button" id="close-info-modal-btn" class="border rounded-md px-4 py-1" style="border-color: #e4e4e7">
+          Got it!
+        </button>
+      </div>
+    </dialog>
+
+    <dialog id="submit-success-modal" class="flex-col gap-2 border rounded-md p-4 text-center cursor-pointer" style="background-color: #fef2f2; border-color: #dc2626">
+      <h2 class="font-bold capitalize" style="color: #dc2626">
+        You are a member now
+      </h2>
+      <div class="text-sm" style="color: #71717a">
+        <p>
+          Your referral code was accepted. Member-only spaces are open to you.
+        </p>
+        <p>
+          What to know what's changed? View
+          <a href="/about" target="_blank">community tiers</a>
+        </p>
+      </div>
+      <div class="flex justify-end mt-2">
+        <a href="/home" class="border rounded-md px-4 py-1" style="border-color: #e4e4e7">
+          Go to posts feed
+        </a>
+      </div>
+    </dialog>
+
+    <dialog id="submit-error-modal" class="flex-col gap-2 border rounded-md p-4 text-center cursor-pointer" style="background-color: #fef2f2; border-color: #dc2626">
+      <h2 class="font-bold capitalize" style="color: #dc2626" data-submit-error-heading></h2>
+      <div class="text-sm" style="color: #71717a">
+        <p data-submit-error-body></p>
+      </div>
+      <div class="flex mt-2" data-submit-error-btn-group>
+        <a href="/home" class="border rounded-md px-4 py-1" style="border-color: #e4e4e7">
+          Back to posts feed
+        </a>
+
+        <button type="button" data-submit-error-retry class="border rounded-md px-4 py-1" style="border-color: #e4e4e7">
+          Try again
+        </button>
+      </div>
+    </dialog>
+  </div>
+</body>
+
 </html>
