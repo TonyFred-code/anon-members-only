@@ -1,3 +1,4 @@
+import { ADMIN_PASSCODE_STATUS } from "../constants/adminPasscodeStatus.js";
 import { STATUS_CODES } from "../constants/postStatus.js";
 import { REFERRAL_STATUS_CODES } from "../constants/referralCodeStatus.js";
 import pool from "./pool.js";
@@ -265,6 +266,44 @@ async function upgradeUserToMember(userId, referralCode) {
   return rows[0]?.status;
 }
 
+async function upgradeUserToAdmin(userId, referralCode) {
+  const { rows } = await pool.query(
+    `
+    WITH is_admin_check AS (
+    SELECT is_admin FROM users
+    WHERE id = $1 AND is_admin = false
+    ), 
+    is_valid_upgrade AS (
+    UPDATE users
+     SET is_admin = true
+     WHERE (SELECT 1 FROM is_admin_check) IS NOT NULL AND id = $1
+     RETURNING id, email, is_member, is_admin, is_demo, username
+    ),
+    created_referral_code AS (
+      INSERT INTO referral_codes (code, admin_id, max_uses)
+      SELECT $2, $1, 5
+      WHERE EXISTS (SELECT 1 FROM is_valid_upgrade)
+      )
+
+    SELECT 
+    CASE 
+      WHEN (SELECT is_admin FROM is_admin_check) IS NULL THEN $3
+      WHEN (SELECT id FROM is_valid_upgrade) IS NULL THEN $4
+      ELSE $5
+    END AS status;
+`,
+    [
+      userId,
+      referralCode,
+      ADMIN_PASSCODE_STATUS.ALREADY_ADMIN,
+      ADMIN_PASSCODE_STATUS.UPGRADE_FAILED,
+      ADMIN_PASSCODE_STATUS.SUCCESS,
+    ]
+  );
+
+  return rows[0]?.status;
+}
+
 export {
   getDemoAdmin,
   getDemoMember,
@@ -282,4 +321,5 @@ export {
   getUserPosts,
   getReferralCode,
   upgradeUserToMember,
+  upgradeUserToAdmin,
 };
