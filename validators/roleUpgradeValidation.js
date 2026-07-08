@@ -1,4 +1,5 @@
 import { body } from "express-validator";
+import { validAlphabet, validDigit } from "../constants/referralCodePattern.js";
 
 const memberUpgradeValidationRules = [
   body("referralCode")
@@ -18,11 +19,11 @@ const memberUpgradeValidationRules = [
         switch (i % 2) {
           // Odd index takes digits
           case 1:
-            valid = /[2-9]/.test(value[i]);
+            valid = validDigit.test(value[i]);
             break;
           // Even index takes letters
           case 0:
-            valid = /[A-HJKMNP-Z]/.test(value[i]);
+            valid = validAlphabet.test(value[i]);
             break;
         }
 
@@ -33,4 +34,18 @@ const memberUpgradeValidationRules = [
     }),
 ];
 
-export { memberUpgradeValidationRules };
+const adminUpgradeValidationRules = [
+  body("adminPasscode")
+    .isNumeric({
+      no_symbols: true,
+    })
+    .withMessage("Invalid admin passcode")
+    .bail()
+    .isLength({
+      min: 8,
+      max: 8,
+    })
+    .withMessage("Invalid admin passcode"),
+];
+
+export { memberUpgradeValidationRules, adminUpgradeValidationRules };
