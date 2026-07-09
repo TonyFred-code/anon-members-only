@@ -27,6 +27,7 @@ import { postRouter } from "./routes/postRouter.js";
 import { aboutRouter } from "./routes/aboutRouter.js";
 import { roleUpgradeRouter } from "./routes/roleUpgradeRouter.js";
 import { deleteAccountRouter } from "./routes/deleteAccountRouter.js";
+import { deleteAllUserPostsRouter } from "./routes/deleteAllPostsRouter.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -68,6 +69,7 @@ app.use(attachFlashMessages);
 // Middleware to expose user locals to every view automatically
 app.use(attachUserLocals);
 
+app.use("/posts", deleteAllUserPostsRouter); // Visiting this route deletes all user posts
 app.use("/account", deleteAccountRouter); // Visiting the route deletes user account
 app.use("/about", aboutRouter); // About page
 app.use("/demo", demoUserRouter); // Demo accounts

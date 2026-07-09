@@ -156,7 +156,9 @@
               <button type="button" id="delete-account-btn">
                 delete account
               </button>
-              <button type="button">delete posts</button>
+              <button type="button" id="delete-all-posts-btn">
+                delete posts
+              </button>
             </div>
           </div>
         </section>
@@ -191,6 +193,18 @@
       </div>
     </dialog>
 
+    <dialog id="delete-all-posts-success" class="flex-col gap-2 border rounded-md p-4">
+      <h2 class="font-bold text-lg w-full text-center border-b">
+        Posts Deleted
+      </h2>
+      <p data-msg-container></p>
+      <div class="flex gap-3 *:flex-1 items-center *:border *:rounded-md *:cursor-pointer *:py-2 *:px-4">
+        <button type="button" id="close-delete-all-posts-success">
+          Got it!
+        </button>
+      </div>
+    </dialog>
+
     <dialog id="delete-account-modal" class="flex-col gap-2 border rounded-md p-4">
       <h2 class="font-bold text-lg w-full border-b text-center">
         Account Deletion
@@ -202,17 +216,46 @@
           <span data-delete-account-error="password" class="text-sm border bg-[#DC2626]/20 py-2 px-3 rounded text-[#DC2626] hidden"></span>
           <div class="flex md:flex-row flex-col gap-2 md:items-center">
             <label for="password" class="capitalize">password:</label>
-            <input data-input="password" data-validity="default" type="password" name="password" id="password" autocomplete="current-password" placeholder="****************" class="border py-2 px-3 rounded-md flex-1 disabled:opacity-50 disabled:cursor-not-allowed" />
+            <input data-input="password" data-validity="default" type="password" name="password" id="delete-account-password" autocomplete="current-password" placeholder="****************" class="border py-2 px-3 rounded-md flex-1 disabled:opacity-50 disabled:cursor-not-allowed" />
           </div>
 
           <label class="flex gap-1 cursor-pointer items-center">
-            <input type="checkbox" name="toggle" class="cursor-pointer" id="toggle" />
+            <input type="checkbox" name="toggle" class="cursor-pointer" id="toggle-delete-account-password-toggle" />
             <span class="select-none">Show password</span>
           </label>
         </div>
         <div class="flex flex-col md:flex-row gap-3 *:flex-1 items-center *:border *:rounded-md *:cursor-pointer *:py-2 *:px-4">
           <button type="button" id="cancel-delete-account">Cancel</button>
           <button type="submit" id="confirm-delete-account">Delete</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="delete-all-posts-modal" class="flex-col gap-2 border rounded-md p-4">
+      <h2 class="font-bold text-lg w-full border-b text-center">
+        Delete All Posts
+      </h2>
+      <p>
+        Please confirm that you want to delete
+        <strong>all your posts</strong> by entering your password
+      </p>
+      <p>This action is irreversible!</p>
+      <form action="/posts/delete" method="POST" class="flex flex-col gap-4 items-center *:py-2 *:px-4 *:cursor-pointer *:flex-1">
+        <div class="flex gap-2 flex-col">
+          <span data-delete-all-posts-error="password" class="text-sm border bg-[#DC2626]/20 py-2 px-3 rounded text-[#DC2626] hidden"></span>
+          <div class="flex md:flex-row flex-col gap-2 md:items-center">
+            <label for="password" class="capitalize">password:</label>
+            <input data-input="password" data-validity="default" type="password" name="password" id="delete-all-posts-password" autocomplete="current-password" placeholder="****************" class="border py-2 px-3 rounded-md flex-1 disabled:opacity-50 disabled:cursor-not-allowed" />
+          </div>
+
+          <label class="flex gap-1 cursor-pointer items-center">
+            <input type="checkbox" name="toggle" class="cursor-pointer" id="toggle-delete-all-posts-password-toggle" />
+            <span class="select-none">Show password</span>
+          </label>
+        </div>
+        <div class="flex flex-col md:flex-row gap-3 *:flex-1 items-center *:border *:rounded-md *:cursor-pointer *:py-2 *:px-4">
+          <button type="button" id="cancel-delete-all-posts">Cancel</button>
+          <button type="submit" id="confirm-delete-all-posts">Delete</button>
         </div>
       </form>
     </dialog>

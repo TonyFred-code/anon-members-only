@@ -20,8 +20,8 @@ const cancelPostDelete = deletePostModal.querySelector(
 const deleteAccountModal = document.querySelector(
   "dialog#delete-account-modal"
 );
-const passwordInputElm = deleteAccountModal.querySelector("input#password");
-const togglePasswordVisibilityCheckbox = document.querySelector("input#toggle");
+const deleteAccountFormElements =
+  deleteAccountModal.querySelector("form").elements;
 
 const confirmDeleteAccountBtn = deleteAccountModal.querySelector(
   "button#confirm-delete-account"
@@ -38,6 +38,27 @@ const deleteAccountErrElm = deleteAccountModal.querySelector(
 
 const deleteAccountSuccessModal = document.querySelector(
   "dialog#delete-account-success"
+);
+
+const deleteAllPostsModal = document.querySelector(
+  "dialog#delete-all-posts-modal"
+);
+const deleteAllPostsFormElements =
+  deleteAllPostsModal.querySelector("form").elements;
+const confirmDeleteAllPostsBtn = deleteAllPostsModal.querySelector(
+  "button#confirm-delete-all-posts"
+);
+const cancelDeleteAllPostsBtn = deleteAllPostsModal.querySelector(
+  "button#cancel-delete-all-posts"
+);
+const showDeleteAllPostsModalBtn = document.querySelector(
+  "button#delete-all-posts-btn"
+);
+const deleteAllPostsErrElm = deleteAllPostsModal.querySelector(
+  "[data-delete-all-posts-error]"
+);
+const deleteAllPostsSuccessModal = document.querySelector(
+  "dialog#delete-all-posts-success"
 );
 
 const referralCodeModal = document.querySelector("dialog#referral-code-modal");
@@ -239,32 +260,58 @@ function clearDeleteAccountErr() {
   deleteAccountErrElm.classList.add("hidden");
 }
 
+function handleDeleteAllPostsError(msg) {
+  deleteAllPostsErrElm.textContent = msg;
+  deleteAllPostsErrElm.classList.remove("hidden");
+}
+
+function clearDeleteAllPostsError() {
+  deleteAccountErrElm.classList.add("hidden");
+}
+
+function handleAllPostsDeleteSuccess(statusType, deleteCount) {
+  deleteAllPostsModal.close();
+  deleteAllPostsSuccessModal.showModal();
+
+  const msgContainer = deleteAllPostsSuccessModal.querySelector(
+    "[data-msg-container]"
+  );
+  let msg;
+  if (deleteCount === 0 && statusType === "no_posts") {
+    msg = "You had no posts to delete.";
+  } else {
+    msg = "Your posts have been deleted.";
+  }
+
+  msgContainer.textContent = msg;
+}
+
 function handleDeleteAccountSuccess() {
   deleteAccountModal.close();
   deleteAccountSuccessModal.showModal();
 }
 
-function togglePasswordVisibility(visible) {
+function togglePasswordVisibility(visible, passwordInput, toggleCheckbox) {
   if (visible) {
-    passwordInputElm.type = "text";
+    passwordInput.type = "text";
   } else {
-    passwordInputElm.type = "password";
+    passwordInput.type = "password";
   }
 
-  togglePasswordVisibilityCheckbox.checked = visible;
+  toggleCheckbox.checked = visible;
 }
 
 async function handleDeleteAccount(e) {
   e.preventDefault();
 
-  const password = passwordInputElm.value;
+  const password = deleteAccountFormElements.password.value;
 
   if (!password) {
     handleDeleteAccountError("Password is required!");
     return;
   }
 
-  passwordInputElm.disable = true;
+  deleteAccountFormElements.password.disable = true;
   confirmDeleteAccountBtn.disabled = true;
   confirmDeleteAccountBtn.textContent = "Loading...";
 
@@ -306,6 +353,59 @@ async function handleDeleteAccount(e) {
   }
 }
 
+async function handleDeleteAllPosts(e) {
+  e.preventDefault();
+
+  const password = deleteAllPostsFormElements.password.value;
+
+  if (!password) {
+    handleDeleteAllPostsError("Password is required");
+    return;
+  }
+
+  deleteAllPostsFormElements.password.disabled = true;
+  confirmDeleteAllPostsBtn.disabled = true;
+  confirmDeleteAllPostsBtn.textContent = "Loading...";
+
+  try {
+    const res = await fetch("/posts/delete", {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({ password }),
+    });
+    const data = await res.json();
+
+    if (!res.ok || (data.errors && data.errors.length > 0)) {
+      if (data?.status === "demo_restricted") {
+        deleteAllPostsModal.close();
+        showNotif(data.errors[0].msg, notifTypes.info);
+        return;
+      }
+
+      handleDeleteAccountError(
+        data.errors[0]?.msg ||
+          "Failed to delete all your posts. Please try again"
+      );
+      return;
+    }
+
+    handleAllPostsDeleteSuccess(data.status, data.deletedPostsCount);
+  } catch (error) {
+    console.error(error);
+    handleDeleteAllPostsError(
+      error.message || "Request failed. Please try again!"
+    );
+  } finally {
+    deleteAllPostsFormElements.password.disabled = false;
+    deleteAllPostsFormElements.password.value = "";
+    confirmDeleteAllPostsBtn.textContent = "Delete";
+    confirmDeleteAllPostsBtn.disabled = false;
+  }
+}
+
 document.addEventListener("DOMContentLoaded", activatePostActions);
 
 tabViewBtns.forEach((btn) => {
@@ -342,6 +442,11 @@ document.addEventListener("keydown", (e) => {
       return;
     }
 
+    if (deleteAllPostsModal.open) {
+      deleteAllPostsModal.close();
+      return;
+    }
+
     changeView("options");
     // Escape key always switches back to the options view
   }
@@ -371,6 +476,8 @@ cancelPostDelete.addEventListener("click", () => {
 
 confirmDeleteAccountBtn.addEventListener("click", handleDeleteAccount);
 
+confirmDeleteAllPostsBtn.addEventListener("click", handleDeleteAllPosts);
+
 showDeleteAccountModalBtn.addEventListener("click", () => {
   deleteAccountModal.showModal();
 });
@@ -382,7 +489,7 @@ deleteAccountModal.addEventListener("click", (e) => {
 });
 
 deleteAccountModal.addEventListener("close", () => {
-  passwordInputElm.value = "";
+  deleteAccountFormElements.password.value = "";
   confirmDeleteAccountBtn.textContent = "delete";
   confirmDeleteAccountBtn.disabled = false;
 });
@@ -416,12 +523,52 @@ deleteAccountSuccessModal.addEventListener("close", () => {
   window.location.href = "/";
 });
 
-togglePasswordVisibilityCheckbox.addEventListener("change", (e) => {
-  togglePasswordVisibility(e.currentTarget.checked);
+deleteAccountFormElements.toggle.addEventListener("change", (e) => {
+  togglePasswordVisibility(
+    e.currentTarget.checked,
+    deleteAccountFormElements.password,
+    deleteAccountFormElements.toggle
+  );
 });
 
-passwordInputElm.addEventListener("focus", () => {
+deleteAccountFormElements.password.addEventListener("focus", () => {
   clearDeleteAccountErr();
+});
+
+deleteAllPostsFormElements.toggle.addEventListener("change", (e) => {
+  togglePasswordVisibility(
+    e.currentTarget.checked,
+    deleteAllPostsFormElements.password,
+    deleteAllPostsFormElements.toggle
+  );
+});
+
+deleteAllPostsFormElements.password.addEventListener("focus", () => {
+  clearDeleteAllPostsError();
+});
+
+deleteAllPostsSuccessModal.addEventListener("close", () => {
+  window.location.reload();
+});
+
+deleteAllPostsSuccessModal.addEventListener("click", (e) => {
+  if (e.target === deleteAllPostsSuccessModal) {
+    deleteAllPostsSuccessModal.close();
+  }
+});
+
+deleteAllPostsSuccessModal
+  .querySelector("button")
+  .addEventListener("click", () => {
+    deleteAllPostsSuccessModal.close();
+  });
+
+showDeleteAllPostsModalBtn.addEventListener("click", () => {
+  deleteAllPostsModal.showModal();
+});
+
+cancelDeleteAllPostsBtn.addEventListener("click", () => {
+  deleteAllPostsModal.close();
 });
 
 changeView("options");

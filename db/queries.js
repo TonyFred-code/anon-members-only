@@ -317,6 +317,19 @@ async function deleteUserAccount(userId) {
   return rows[0]?.id;
 }
 
+async function deleteAllUserPosts(userId) {
+  const { rows } = await pool.query(
+    `
+    DELETE FROM posts
+    WHERE user_id = $1
+    RETURNING id;
+    `,
+    [userId]
+  );
+
+  return rows.length;
+}
+
 export {
   getDemoAdmin,
   getDemoMember,
@@ -336,4 +349,5 @@ export {
   upgradeUserToMember,
   upgradeUserToAdmin,
   deleteUserAccount,
+  deleteAllUserPosts,
 };
