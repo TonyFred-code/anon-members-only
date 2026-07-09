@@ -1,0 +1,39 @@
+#root.about__page-wrapper {
+  & .tab--highlight {
+    @apply animate-pulse-highlight;
+  }
+
+  & [data-tab-state] {
+    & [data-toggle-tab] {
+      & .close-icon {
+        @apply text-lg transition-transform duration-300 ease-in;
+      }
+
+      @apply cursor-pointer py-2 px-3 flex justify-between gap-8 border rounded-lg hover:bg-gray-300 w-full font-semibold;
+    }
+
+    & [data-tab-content] {
+      @apply transition-all duration-300 ease-in-out pl-4 rounded-md border-gray-300;
+    }
+
+    @apply flex flex-col gap-2;
+  }
+
+  & [data-tab-state="closed"] {
+    & [data-tab-content] {
+      @apply max-h-0 overflow-hidden;
+    }
+  }
+
+  & [data-tab-state="open"] {
+    & [data-tab-content] {
+      @apply max-h-fit py-4 border;
+    }
+
+    & .close-icon {
+      @apply rotate-45;
+    }
+
+    @apply mb-4;
+  }
+}
