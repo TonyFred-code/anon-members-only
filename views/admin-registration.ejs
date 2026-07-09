@@ -63,22 +63,22 @@
       </main>
     </div>
 
-    <dialog id="info-modal" class="flex-col gap-2 border rounded-md p-4 text-center cursor-pointer" style="background-color: #fef2f2; border-color: #dc2626">
-      <h2 class="font-bold capitalize" style="color: #dc2626">
+    <dialog id="info-modal" class="flex-col gap-2 border rounded-md p-4 cursor-pointer">
+      <h2 class="font-bold capitalize border-b border-b-gray-500">
         Helpful Information
       </h2>
-      <div class="text-sm" style="color: #71717a">
+      <div class="text-sm">
         <p>
           Don't have an Admin Passcode yet? Here's
-          <a href="/about?tab=membership" target="_blank">how to become a Member and get one</a>
+          <a href="/about?tab=membership" class="underline hover:no-underline cursor-pointer" target="_blank">how to become a Member and get one</a>
         </p>
         <p>
           Wondering what you actually unlock? Take a look at our
-          <a href="/about?tab=community-tiers" target="_blank">community tiers</a>
+          <a href="/about?tab=community-tiers" class="underline hover:no-underline cursor-pointer" target="_blank">community tiers</a>
         </p>
       </div>
       <div class="flex justify-end mt-2">
-        <button type="button" id="close-info-modal-btn" class="border rounded-md px-4 py-1" style="border-color: #e4e4e7">
+        <button type="button" id="close-info-modal-btn" class="border rounded-md px-4 py-1 cursor-pointer">
           Got it!
         </button>
       </div>

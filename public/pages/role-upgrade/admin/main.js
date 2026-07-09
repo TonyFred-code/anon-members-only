@@ -8,6 +8,10 @@ const adminPasscodeValueElm = document.querySelector(
 const submitSuccessModal = document.querySelector(
   "dialog#submit-success-modal"
 );
+const infoModalElm = document.querySelector("dialog#info-modal");
+const showInfoModalElm = document.querySelector("button#help-btn");
+const closeInfoModalElm = document.querySelector("button#close-info-modal-btn");
+
 const submitErrElm = document.querySelector("span[data-field-error]");
 
 const MAX_CHAR_LENGTH = 8;
@@ -296,3 +300,17 @@ document.addEventListener("DOMContentLoaded", initAdminPasscodeInputs);
 submitBtn.addEventListener("click", handleSubmit);
 
 resetBtn.addEventListener("click", handleRetry);
+
+showInfoModalElm.addEventListener("click", () => {
+  infoModalElm.showModal();
+});
+
+infoModalElm.addEventListener("click", (e) => {
+  if (e.target === infoModalElm) {
+    infoModalElm.close();
+  }
+});
+
+closeInfoModalElm.addEventListener("click", () => {
+  infoModalElm.close();
+});
