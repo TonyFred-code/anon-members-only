@@ -304,6 +304,19 @@ async function upgradeUserToAdmin(userId, referralCode) {
   return rows[0]?.status;
 }
 
+async function deleteUserAccount(userId) {
+  const { rows } = await pool.query(
+    `
+    DELETE FROM users
+    WHERE id = $1
+    RETURNING id;
+    `,
+    [userId]
+  );
+
+  return rows[0]?.id;
+}
+
 export {
   getDemoAdmin,
   getDemoMember,
@@ -322,4 +335,5 @@ export {
   getReferralCode,
   upgradeUserToMember,
   upgradeUserToAdmin,
+  deleteUserAccount,
 };

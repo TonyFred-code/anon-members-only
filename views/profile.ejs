@@ -39,9 +39,8 @@
           <h1 class="capitalize text-lg font-medium"><%= user.username %></h1>
 
           <% } else { %>
-          <span class="uppercase text-3xl border-2 border-dashed border-gray-300 rounded-full p-3 flex items-center justify-center size-20 bg-gray-100 text-gray-400">
-            <!-- TODO: add guest mode avatar -->
-            <span>?</span>
+          <span class="uppercase text-sm border-2 border-dashed border-gray-300 rounded-full p-px flex items-center justify-center size-20 bg-gray-100 text-gray-400">
+            <img src="/images/icons/icon-guest-avatar.svg" alt="" />
           </span>
           <h1 class="text-lg font-medium">You are in guest mode</h1>
           <% } %>
@@ -144,7 +143,7 @@
               </button>
               <h3 class="flex-1 text-lg font-medium capitalize">Settings</h3>
             </div>
-            <div class="flex flex-col *:text-left *:py-2 *:px-4 *:rounded *:border gap-4">
+            <div class="flex flex-col *:text-left *:py-2 *:px-4 *:rounded *:border gap-4 *:cursor-pointer *:capitalize">
               <% if (user.is_admin) { %>
               <button type="button" id="referral-code-modal-btn">
                 referral code
@@ -154,7 +153,9 @@
               <% } else {%>
               <a href="/upgrade/member">Membership Registration</a>
               <% }%>
-              <button type="button">delete account</button>
+              <button type="button" id="delete-account-btn">
+                delete account
+              </button>
               <button type="button">delete posts</button>
             </div>
           </div>
@@ -173,8 +174,46 @@
       <h2 class="font-bold text-lg w-full border-b">Leaving Us?</h2>
       <p>Are you sure you want to log out?</p>
       <form action="/logout" method="POST" class="flex gap-4 items-center *:border *:rounded *:py-2 *:px-4 *:cursor-pointer *:flex-1">
-        <button type="button" id="cancel">Cancel</button>
-        <button type="submit" id="confirm">Log out</button>
+        <button type="button" id="cancel-logout">Cancel</button>
+        <button type="submit" id="confirm-logout">Log out</button>
+      </form>
+    </dialog>
+
+    <dialog id="delete-account-success" class="flex-col gap-2 border rounded-md p-4">
+      <h2 class="font-bold text-lg w-full text-center border-b">
+        Account Deleted
+      </h2>
+      <p>You account has been deleted permanently!</p>
+      <div class="flex gap-3 *:flex-1 items-center *:border *:rounded-md *:cursor-pointer *:py-2 *:px-4">
+        <button type="button" id="close-delete-account-success">
+          Got it!
+        </button>
+      </div>
+    </dialog>
+
+    <dialog id="delete-account-modal" class="flex-col gap-2 border rounded-md p-4">
+      <h2 class="font-bold text-lg w-full border-b text-center">
+        Account Deletion
+      </h2>
+      <p>Please confirm account deletion by entering your password</p>
+      <p>This action is irreversible!</p>
+      <form action="/account" method="POST" class="flex flex-col gap-4 items-center *:py-2 *:px-4 *:cursor-pointer *:flex-1">
+        <div class="flex gap-2 flex-col">
+          <span data-delete-account-error="password" class="text-sm border bg-[#DC2626]/20 py-2 px-3 rounded text-[#DC2626] hidden"></span>
+          <div class="flex md:flex-row flex-col gap-2 md:items-center">
+            <label for="password" class="capitalize">password:</label>
+            <input data-input="password" data-validity="default" type="password" name="password" id="password" autocomplete="current-password" placeholder="****************" class="border py-2 px-3 rounded-md flex-1 disabled:opacity-50 disabled:cursor-not-allowed" />
+          </div>
+
+          <label class="flex gap-1 cursor-pointer items-center">
+            <input type="checkbox" name="toggle" class="cursor-pointer" id="toggle" />
+            <span class="select-none">Show password</span>
+          </label>
+        </div>
+        <div class="flex flex-col md:flex-row gap-3 *:flex-1 items-center *:border *:rounded-md *:cursor-pointer *:py-2 *:px-4">
+          <button type="button" id="cancel-delete-account">Cancel</button>
+          <button type="submit" id="confirm-delete-account">Delete</button>
+        </div>
       </form>
     </dialog>
 

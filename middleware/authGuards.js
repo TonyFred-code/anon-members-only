@@ -58,6 +58,7 @@ function requireNonDemo(req, res, next) {
   if (req.user?.is_demo) {
     if (req.accepts("json")) {
       return res.status(403).json({
+        status: "demo_restricted",
         errors: [
           {
             path: "network",

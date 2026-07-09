@@ -1,7 +1,7 @@
 const showModalBtn = document.querySelector("button#logout-btn");
 const logoutModal = document.querySelector("dialog#logout-modal");
-const confirmLogoutBtn = logoutModal.querySelector("button#confirm");
-const cancelLogoutBtn = logoutModal.querySelector("button#cancel");
+const confirmLogoutBtn = logoutModal.querySelector("button#confirm-logout");
+const cancelLogoutBtn = logoutModal.querySelector("button#cancel-logout");
 const tabViewsContainer = document.querySelector("[data-view]");
 const tabViewBtns = document.querySelectorAll("[data-show-view]");
 const closeViewBtns = document.querySelectorAll("[data-close-view]");
@@ -9,9 +9,36 @@ const closeViewBtns = document.querySelectorAll("[data-close-view]");
 const notifContainer = document.querySelector("#notif-container");
 const notifTemplate = document.getElementById("notif-template");
 
-const deleteModal = document.querySelector("dialog#delete-post");
-const confirmDelete = deleteModal.querySelector("#confirm-post-deletion-btn");
-const cancelDelete = deleteModal.querySelector("#cancel-post-deletion-btn");
+const deletePostModal = document.querySelector("dialog#delete-post");
+const confirmPostDelete = deletePostModal.querySelector(
+  "#confirm-post-deletion-btn"
+);
+const cancelPostDelete = deletePostModal.querySelector(
+  "#cancel-post-deletion-btn"
+);
+
+const deleteAccountModal = document.querySelector(
+  "dialog#delete-account-modal"
+);
+const passwordInputElm = deleteAccountModal.querySelector("input#password");
+const togglePasswordVisibilityCheckbox = document.querySelector("input#toggle");
+
+const confirmDeleteAccountBtn = deleteAccountModal.querySelector(
+  "button#confirm-delete-account"
+);
+const cancelDeleteAccountBtn = deleteAccountModal.querySelector(
+  "button#cancel-delete-account"
+);
+const showDeleteAccountModalBtn = document.querySelector(
+  "button#delete-account-btn"
+);
+const deleteAccountErrElm = deleteAccountModal.querySelector(
+  "[data-delete-account-error='password']"
+);
+
+const deleteAccountSuccessModal = document.querySelector(
+  "dialog#delete-account-success"
+);
 
 const referralCodeModal = document.querySelector("dialog#referral-code-modal");
 
@@ -110,11 +137,11 @@ function showNotif(msg, type) {
   }
 }
 
-function openDeleteModal(postId) {
+function openDeletePostModal(postId) {
   if (!postId) return;
 
-  deleteModal.dataset.postId = postId;
-  deleteModal.showModal();
+  deletePostModal.dataset.postId = postId;
+  deletePostModal.showModal();
 }
 
 function activatePostActions() {
@@ -125,7 +152,7 @@ function activatePostActions() {
     const postId = post.dataset.postId;
 
     deleteBtn.addEventListener("click", () => {
-      openDeleteModal(postId);
+      openDeletePostModal(postId);
     });
   });
 }
@@ -161,7 +188,7 @@ function updatePostsContainer(postId) {
 }
 
 async function deletePost() {
-  const postId = deleteModal.dataset.postId;
+  const postId = deletePostModal.dataset.postId;
 
   if (!postId) return;
 
@@ -198,8 +225,84 @@ async function deletePost() {
       },
     ]);
   } finally {
-    deleteModal.dataset.postId = "";
-    deleteModal.close();
+    deletePostModal.dataset.postId = "";
+    deletePostModal.close();
+  }
+}
+
+function handleDeleteAccountError(msg) {
+  deleteAccountErrElm.textContent = msg;
+  deleteAccountErrElm.classList.remove("hidden");
+}
+
+function clearDeleteAccountErr() {
+  deleteAccountErrElm.classList.add("hidden");
+}
+
+function handleDeleteAccountSuccess() {
+  deleteAccountModal.close();
+  deleteAccountSuccessModal.showModal();
+}
+
+function togglePasswordVisibility(visible) {
+  if (visible) {
+    passwordInputElm.type = "text";
+  } else {
+    passwordInputElm.type = "password";
+  }
+
+  togglePasswordVisibilityCheckbox.checked = visible;
+}
+
+async function handleDeleteAccount(e) {
+  e.preventDefault();
+
+  const password = passwordInputElm.value;
+
+  if (!password) {
+    handleDeleteAccountError("Password is required!");
+    return;
+  }
+
+  passwordInputElm.disable = true;
+  confirmDeleteAccountBtn.disabled = true;
+  confirmDeleteAccountBtn.textContent = "Loading...";
+
+  try {
+    const res = await fetch("/account", {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({ password }),
+    });
+    const data = await res.json();
+
+    if (!res.ok || (data.errors && data.errors.length > 0)) {
+      console.error(data.errors[0]);
+
+      if (data.status === "demo_restricted") {
+        deleteAccountModal.close();
+        showNotif(data.errors[0].msg, notifTypes.info);
+        return;
+      }
+
+      handleDeleteAccountError(
+        data.errors[0]?.msg || "Failed to delete your account. Please try again"
+      );
+      return;
+    }
+
+    handleDeleteAccountSuccess();
+  } catch (error) {
+    console.error(error);
+    handleDeleteAccountError(
+      error.message || "Request failed. Please try again!"
+    );
+  } finally {
+    confirmDeleteAccountBtn.textContent = "delete";
+    confirmDeleteAccountBtn.disabled = false;
   }
 }
 
@@ -224,8 +327,8 @@ cancelLogoutBtn.addEventListener("click", closeLogoutModal);
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
-    if (deleteModal.open) {
-      deleteModal.close();
+    if (deletePostModal.open) {
+      deletePostModal.close();
       return; // Only close modal if open without view change
     }
 
@@ -233,6 +336,12 @@ document.addEventListener("keydown", (e) => {
       referralCodeModal.close();
       return;
     }
+
+    if (deleteAccountModal.open) {
+      deleteAccountModal.close();
+      return;
+    }
+
     changeView("options");
     // Escape key always switches back to the options view
   }
@@ -246,18 +355,73 @@ if (referralCodeModal) {
   });
 }
 
-deleteModal.addEventListener("click", (e) => {
-  if (e.target === deleteModal) {
-    deleteModal.close();
+deletePostModal.addEventListener("click", (e) => {
+  if (e.target === deletePostModal) {
+    deletePostModal.close();
     // Close modal when clicking the backdrop
   }
 });
 
-confirmDelete.addEventListener("click", deletePost);
+confirmPostDelete.addEventListener("click", deletePost);
 
-cancelDelete.addEventListener("click", () => {
-  deleteModal.dataset.postId = "";
-  deleteModal.close();
+cancelPostDelete.addEventListener("click", () => {
+  deletePostModal.dataset.postId = "";
+  deletePostModal.close();
+});
+
+confirmDeleteAccountBtn.addEventListener("click", handleDeleteAccount);
+
+showDeleteAccountModalBtn.addEventListener("click", () => {
+  deleteAccountModal.showModal();
+});
+
+deleteAccountModal.addEventListener("click", (e) => {
+  if (e.target === deleteAccountModal) {
+    deleteAccountModal.close();
+  }
+});
+
+deleteAccountModal.addEventListener("close", () => {
+  passwordInputElm.value = "";
+  confirmDeleteAccountBtn.textContent = "delete";
+  confirmDeleteAccountBtn.disabled = false;
+});
+
+cancelDeleteAccountBtn.addEventListener("click", () => {
+  deleteAccountModal.close();
+});
+
+deleteAccountSuccessModal
+  .querySelector("button")
+  .addEventListener("click", () => {
+    deleteAccountSuccessModal.close();
+  });
+
+deleteAccountSuccessModal.addEventListener("click", (e) => {
+  if (e.target === deleteAccountSuccessModal) {
+    deleteAccountSuccessModal.classList.add("animate-shake");
+    deleteAccountSuccessModal.addEventListener(
+      "animationend",
+      () => {
+        deleteAccountSuccessModal.classList.remove("animate-shake");
+      },
+      {
+        once: true,
+      }
+    );
+  }
+});
+
+deleteAccountSuccessModal.addEventListener("close", () => {
+  window.location.href = "/";
+});
+
+togglePasswordVisibilityCheckbox.addEventListener("change", (e) => {
+  togglePasswordVisibility(e.currentTarget.checked);
+});
+
+passwordInputElm.addEventListener("focus", () => {
+  clearDeleteAccountErr();
 });
 
 changeView("options");
