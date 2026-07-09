@@ -187,6 +187,8 @@ function initReferralCodeInputs() {
   };
 
   const handleMultiValueInput = (value, currentIndex, inputElements) => {
+    if (!value) return;
+
     const valueLength = value.length;
 
     let endIndex = -1;
@@ -202,38 +204,47 @@ function initReferralCodeInputs() {
 
       if (!isValidInput(value[i], originalPosition)) {
         handleInvalidInput(inputElement);
-        break;
+        return;
       }
 
       setInputValue(inputElement, value[i]);
     }
 
-    focusIndex(inputElements, endIndex);
+    focusIndex(inputElements, endIndex + 1);
     return endIndex;
   };
 
   const handleInput = (inputElement, value, currentIndex, inputElements) => {
-    const inputValue = value.toUpperCase().replace(/\W/g, "");
-    let lastWriteIndex = null;
+    if (!value || value.length === 0) return;
 
-    if (inputValue.length === 0) return;
+    const inputValue = value.toUpperCase();
+    const lastWriteIndex = handleSingleValueInput(
+      inputElement,
+      inputValue,
+      currentIndex,
+      inputElements
+    );
 
-    if (inputValue.length === 1) {
-      lastWriteIndex = handleSingleValueInput(
-        inputElement,
-        inputValue,
-        currentIndex,
-        inputElements
-      );
-    } else if (inputValue.length > 1) {
-      lastWriteIndex = handleMultiValueInput(
-        inputValue,
-        currentIndex,
-        inputElements
-      );
-    } else {
-      handleInvalidInput(inputElement);
+    updateHiddenField();
+
+    if (
+      lastWriteIndex === MAX_CHAR_LENGTH - 1 &&
+      referralCodeValueElm.value.length === MAX_CHAR_LENGTH
+    ) {
+      submitBtn.focus();
     }
+  };
+
+  const handlePaste = (e, currentIndex, inputElements) => {
+    e.preventDefault();
+
+    const value = (e.clipboardData || window.clipboardData).getData("text");
+
+    const lastWriteIndex = handleMultiValueInput(
+      value,
+      currentIndex,
+      inputElements
+    );
 
     updateHiddenField();
 
@@ -271,7 +282,11 @@ function initReferralCodeInputs() {
 
   inputs.forEach((input, index) => {
     input.addEventListener("input", (e) => {
-      handleInput(input, e.target.value, index, inputs);
+      handleInput(input, e.data, index, inputs);
+    });
+
+    input.addEventListener("paste", (e) => {
+      handlePaste(e, index, inputs);
     });
 
     input.addEventListener("keydown", (e) => {
@@ -284,9 +299,6 @@ function initReferralCodeInputs() {
       showInputInfo(index);
     });
   });
-
-  // Focus first input element
-  inputs[0].focus();
 }
 
 async function handleSubmit(e) {
