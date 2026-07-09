@@ -23,13 +23,17 @@ function isValidInput(value) {
 function showSubmissionError(msg) {
   submitErrElm.textContent = msg;
   submitErrElm.classList.remove("hidden");
-
-  resetBtn.classList.remove("hidden");
 }
 
 function hideSubmissionError(msg) {
   submitErrElm.classList.add("hidden");
+}
 
+function showResetBtn() {
+  resetBtn.classList.remove("hidden");
+}
+
+function hideResetBtn() {
   resetBtn.classList.add("hidden");
 }
 
@@ -230,6 +234,7 @@ function initAdminPasscodeInputs() {
     input.addEventListener("focus", (e) => {
       e.target.select();
 
+      hideResetBtn();
       hideSubmissionError();
     });
   });
@@ -281,6 +286,7 @@ async function handleSubmit(e) {
       showSubmissionError(
         data.errors[0]?.msg || "Request failed. Please try again in a moment!"
       );
+      showResetBtn();
       submitBtn.textContent = "Failed!";
       return;
     }
@@ -291,6 +297,7 @@ async function handleSubmit(e) {
     showSubmissionError(
       error.message || "Request failed. Please try again in a moment!"
     );
+    showResetBtn();
     submitBtn.textContent = "Failed!";
   }
 }
