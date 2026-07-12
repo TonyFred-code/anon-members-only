@@ -293,8 +293,8 @@ async function upgradeUserToAdmin(userId, referralCode) {
      RETURNING id, email, is_member, is_admin, is_demo, username
     ),
     created_referral_code AS (
-      INSERT INTO referral_codes (code, admin_id, max_uses)
-      SELECT $2, $1, 5
+      INSERT INTO referral_codes (code, admin_id)
+      SELECT $2, $1
       WHERE EXISTS (SELECT 1 FROM is_valid_upgrade)
       )
 
