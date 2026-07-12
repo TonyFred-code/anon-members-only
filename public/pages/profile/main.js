@@ -241,7 +241,7 @@ async function deletePost() {
     console.error(error);
     handleServerErrors([
       {
-        msg: error.msg || "Failed to delete post!",
+        msg: error.message || "Failed to delete post!",
         type: "error",
       },
     ]);
