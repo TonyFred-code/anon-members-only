@@ -36,7 +36,17 @@ async function getDemoMember() {
   return rows[0];
 }
 
-async function getAllPosts() {
+async function getPostsCount() {
+  const { rows } = await pool.query(
+    `
+    SELECT COUNT(*) AS posts_count FROM posts;
+    `
+  );
+
+  return Number(rows[0]?.posts_count) ?? 1;
+}
+
+async function getAllPosts(limit = 10, offset = 0) {
   const { rows } = await pool.query(
     `
     SELECT 
@@ -48,8 +58,10 @@ async function getAllPosts() {
       users.username AS author_username
     FROM posts
     LEFT JOIN users ON posts.user_id = users.id
-    ORDER BY GREATEST(posts.created_at, posts.last_updated) DESC;
-    `
+    ORDER BY GREATEST(posts.created_at, posts.last_updated) DESC
+    LIMIT $1 OFFSET $2;
+    `,
+    [limit, offset]
   );
 
   return rows;
@@ -335,6 +347,7 @@ export {
   getDemoMember,
   getDemoRegular,
   getAllPosts,
+  getPostsCount,
   checkEmailExists,
   createNewUser,
   getUserByEmail,

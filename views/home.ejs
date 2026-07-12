@@ -15,7 +15,7 @@
 
   <div id="root" class="min-h-dvh feed__page-wrapper w-full">
     <%- include("partials/notif.ejs") %>
-    <section class="w-full max-w-xl mx-auto relative">
+    <section class="min-h-dvh w-full max-w-xl mx-auto relative flex flex-col gap-4">
       <header class="flex py-3 px-4 rounded-md items-center m-3 border">
         <h1 class="text-2xl flex-1 font-bold capitalize">anon feed</h1>
         <div class="self-end">
@@ -39,7 +39,7 @@
       </header>
 
       <% if (posts && posts.length > 0) { %>
-      <div class="flex flex-col gap-4 max-w-xl w-full mx-auto px-5">
+      <div class="flex flex-1 flex-col gap-4 max-w-xl w-full mx-auto px-5">
         <% posts.forEach(post => { %>
         <div class="flex flex-col gap-4 border rounded-lg p-3" data-post-id="<%= post.post_id %>">
           <header class="flex items-center gap-3 py-2 px-3 rounded-md border">
@@ -94,10 +94,37 @@
         </div>
         <% }) %>
       </div>
+      <% }  else {%>
+      <p>There are currently no posts</p>
+      <% } %>
+
+      <% if (postWindow && postWindow.length > 0) { %>
+
+      <div class="flex py-3 px-4 rounded-md items-center gap-4 m-3 border">
+        <% if (prevPage) { %>
+        <a href="/home?page=<%= prevPage %>">Previous</a>
+        <% } else { %>
+        <span>Previous</span>
+        <% }%>
+        <div class="flex-1 flex gap-2 items-center">
+          <% postWindow.forEach((pageNum) => { %>
+          <% if (pageNum === currentPage) { %>
+          <span class="py-1 px-2 rounded inline-flex text-white font-medium bg-accent"><%= pageNum %></span>
+          <% } else { %>
+          <a href="/home?page=<%= pageNum %>" class="border py-1 px-2 rounded inline-flex"><%= pageNum %></a>
+          <% } %>
+          <% }); %>
+        </div>
+        <% if (nextPage) { %>
+        <a href="/home?page=<%= nextPage %>">Next</a>
+        <% } else { %>
+        <span>Next</span>
+        <% }%>
+      </div>
       <% } %>
 
       <% if (user) { %>
-      <a href="/post/create" class="fixed bottom-7 right-[10%]"><span class="sr-only">Create New Post</span>
+      <a href="/post/create" class="fixed bottom-[15%] right-[10%]"><span class="sr-only">Create New Post</span>
         <!-- TODO: add new post icon -->
         <span class="w-8 h-10 border rounded-lg inline-flex bg-blue-600"></span>
       </a>
