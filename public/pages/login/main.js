@@ -79,13 +79,7 @@ function hideFieldError(field) {
 }
 
 function togglePasswordVisibility(visible) {
-  if (visible) {
-    passwordInput.type = "text";
-    confirmPasswordInput.type = "text";
-  } else {
-    passwordInput.type = "password";
-    confirmPasswordInput.type = "password";
-  }
+  passwordInput.type = visible ? "text" : "password";
 
   togglePasswordVisibilityCheckbox.checked = visible;
 }
