@@ -43,7 +43,7 @@ async function getPostsCount() {
     `
   );
 
-  const postCount = Number.isFinite(rows[0]?.post_count);
+  const postCount = Number(rows[0]?.posts_count);
   return Number.isFinite(postCount) ? postCount : 0;
 }
 
