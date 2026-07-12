@@ -86,7 +86,7 @@ async function editPostPost(req, res) {
   try {
     const updatedPostId = await updatePostById(id, activeUser?.id, content);
 
-    if (!updatePostById) {
+    if (!updatedPostId) {
       return res.status(404).json({
         errors: [
           {
@@ -97,7 +97,7 @@ async function editPostPost(req, res) {
       });
     }
 
-    return res.status(200).json({ postId: updatePostById.id });
+    return res.status(200).json({ postId: updatedPostId });
   } catch (error) {
     console.error(error);
     return res.status(500).json({
