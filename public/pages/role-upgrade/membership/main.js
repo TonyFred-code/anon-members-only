@@ -10,6 +10,10 @@ const submitSuccessModal = document.querySelector(
 const submitErrorModal = document.querySelector("dialog#submit-error-modal");
 const retryBtn = submitErrorModal.querySelector("[data-submit-error-retry]");
 
+const infoModalElm = document.querySelector("dialog#info-modal");
+const showInfoModalElm = document.querySelector("button#help-btn");
+const closeInfoModalElm = document.querySelector("button#close-info-modal-btn");
+
 const REFERRAL_STATUS_CODES = {
   ALREADY_MEMBER: "already_member",
   SUCCESS: "success",
@@ -368,6 +372,20 @@ submitErrorModal.addEventListener("animationend", () => {
 });
 
 retryBtn.addEventListener("click", handleRetry);
+
+showInfoModalElm.addEventListener("click", () => {
+  infoModalElm.showModal();
+});
+
+infoModalElm.addEventListener("click", (e) => {
+  if (e.target === infoModalElm) {
+    infoModalElm.close();
+  }
+});
+
+closeInfoModalElm.addEventListener("click", () => {
+  infoModalElm.close();
+});
 
 // show default input info message
 showInputInfo(-1);
