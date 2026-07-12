@@ -1,0 +1,79 @@
+<div
+  id="toast-container"
+  class="fixed top-4 right-4 z-50 flex flex-col gap-3 w-full max-w-sm sm:max-w-md *:cursor-pointer"
+>
+  <% if (typeof infos !== 'undefined' && infos && infos.length > 0) { %> <%
+  infos.forEach((msg) => { %>
+  <div
+    class="toast relative flex items-start gap-3 rounded-md bg-sky-50 border-l-4 border-sky-500 text-slate-800 px-4 py-3 shadow-md transition-all duration-300 ease-out opacity-0 -translate-y-2 overflow-hidden"
+    data-toast
+  >
+    <span class="text-sky-600 mt-0.5 text-base">ℹ️</span>
+    <div class="flex flex-col gap-0.5 flex-1 pr-4">
+      <strong class="text-sm font-semibold text-sky-900">Info</strong>
+      <span class="text-xs text-slate-600"><%= msg %></span>
+    </div>
+    <button
+      type="button"
+      class="text-slate-400 hover:text-slate-600 text-lg leading-none absolute top-3 right-3"
+      data-toast-close
+    >
+      &times;
+    </button>
+    <div
+      class="toast-progress absolute bottom-0 left-0 h-1 bg-sky-500 w-full origin-left"
+    ></div>
+  </div>
+  <% }) %>
+  <% } %>
+
+  <% if (typeof errors !== 'undefined' && errors && errors.length > 0) { %> <%
+  errors.forEach((msg) => { %>
+  <div
+    class="toast relative flex items-start gap-3 rounded-md bg-red-50 border-l-4 border-red-500 text-slate-800 px-4 py-3 shadow-md transition-all duration-300 ease-out opacity-0 -translate-y-2 overflow-hidden"
+    data-toast
+  >
+    <span class="text-red-600 mt-0.5 text-base">❌</span>
+    <div class="flex flex-col gap-0.5 flex-1 pr-4">
+      <strong class="text-sm font-semibold text-red-900">Error</strong>
+      <span class="text-xs text-slate-600"><%= msg %></span>
+    </div>
+    <button
+      type="button"
+      class="text-slate-400 hover:text-slate-600 text-lg leading-none absolute top-3 right-3"
+      data-toast-close
+    >
+      &times;
+    </button>
+    <div
+      class="toast-progress absolute bottom-0 left-0 h-1 bg-red-500 w-full origin-left"
+    ></div>
+  </div>
+  <% }) %>
+  <% } %>
+
+  <% if (typeof successes !== 'undefined' && successes && successes.length > 0)
+  { %> <% successes.forEach((msg) => { %>
+  <div
+    class="toast relative flex items-start gap-3 rounded-md bg-emerald-50 border-l-4 border-emerald-500 text-slate-800 px-4 py-3 shadow-md transition-all duration-300 ease-out opacity-0 -translate-y-2 overflow-hidden"
+    data-toast
+  >
+    <span class="text-emerald-600 mt-0.5 text-base">✅</span>
+    <div class="flex flex-col gap-0.5 flex-1 pr-4">
+      <strong class="text-sm font-semibold text-emerald-900">Success</strong>
+      <span class="text-xs text-slate-600"><%= msg %></span>
+    </div>
+    <button
+      type="button"
+      class="text-slate-400 hover:text-slate-600 text-lg leading-none absolute top-3 right-3"
+      data-toast-close
+    >
+      &times;
+    </button>
+    <div
+      class="toast-progress absolute bottom-0 left-0 h-1 bg-emerald-500 w-full origin-left"
+    ></div>
+  </div>
+  <% }) %>
+  <% } %>
+</div>

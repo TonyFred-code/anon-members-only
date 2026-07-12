@@ -1,15 +1,30 @@
-.unmet__icon-container {
-  display: none;
-}
+.register__page-wrapper#root {
+  & .unmet__icon-container {
+    display: none;
+  }
 
-.met__icon-container {
-  display: none;
-}
+  & .met__icon-container {
+    display: none;
+  }
 
-.req-list li.met .met__icon-container {
-  display: inline-block;
-}
+  & .req-list li.met .met__icon-container {
+    display: inline-block;
+  }
 
-.req-list li.unmet .unmet__icon-container {
-  display: inline-block;
+  & .req-list li.unmet .unmet__icon-container {
+    display: inline-block;
+  }
+
+  & .closed-eye__img,
+  & .open-eye__img {
+    display: none;
+  }
+
+  & input[data-validity="invalid"] {
+    @apply border-red-600 bg-red-600/20 text-red-600 outline-red-600;
+  }
+
+  & input[data-validity="valid"] {
+    @apply border-green-500 bg-green-500/20;
+  }
 }

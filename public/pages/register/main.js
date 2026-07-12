@@ -7,15 +7,25 @@ const confirmPasswordInput = document.querySelector("input#confirm_password");
 const passwordReqListContainer = document.querySelector(
   "div#container__req-list"
 );
+const togglePasswordVisibilityCheckbox = document.querySelector("input#toggle");
 
-const usernamePreviewElement = document.querySelector("span#username-preview");
+const usernamePreviewElement = document.querySelector("#username-preview");
 const selectAdjectivesElement = document.querySelector("select#adjectives");
 const selectNounsElement = document.querySelector("select#nouns");
 const randomUsernameBtn = document.querySelector("button#random-username");
+const avatarIconElement = document.querySelector(".avatar span");
 
 const continueBtn = document.querySelector("button#continue-btn");
 const previousRegStepBtn = document.querySelector("button#restart-reg");
 const submitRegistrationBtn = document.querySelector("button#submit-reg");
+
+const usernameInfoDialog = document.querySelector(
+  "dialog#dialog__username-info"
+);
+const closeUsernameInfoDialogBtn = usernameInfoDialog.querySelector("button");
+const openUsernameInfoDialogBtn = document.querySelector(
+  "button#username_info"
+);
 
 let emailErrorVisible = false;
 let emailCheckValid = false;
@@ -38,6 +48,31 @@ function showFieldError(field, msg) {
   element.textContent = msg;
   element.classList.remove("hidden");
   errorFieldVisible[field] = true;
+}
+
+function reportInputValidity(inputField, isValid) {
+  const input = document.querySelector(`[data-input='${inputField}']`);
+
+  if (!input) return;
+  if (isValid) {
+    input.classList.remove("animate-shake");
+    input.dataset.validity = "valid";
+  } else {
+    input.classList.add("animate-shake");
+    input.dataset.validity = "invalid";
+    setTimeout(() => {
+      input.classList.remove("animate-shake");
+    }, 500);
+  }
+}
+
+function clearInputValidityReport(inputField) {
+  const input = document.querySelector(`[data-input='${inputField}']`);
+
+  if (!input) return;
+
+  input.dataset.validity = "default";
+  input.classList.remove("animate-shake");
 }
 
 function hideFieldError(field) {
@@ -108,7 +143,16 @@ function meetsPasswordStrengthRequirements(password) {
 }
 
 function updateUsernamePreview() {
-  usernamePreviewElement.textContent = `${selectAdjectivesElement.value}-${selectNounsElement.value}-xxxx`;
+  const adjective = selectAdjectivesElement.value;
+  const noun = selectNounsElement.value;
+  const adjectiveContainer = usernamePreviewElement.querySelector(
+    "#username_adjective"
+  );
+  const nounContainer = usernamePreviewElement.querySelector("#username_noun");
+
+  adjectiveContainer.textContent = adjective;
+  nounContainer.textContent = noun;
+  avatarIconElement.textContent = `${adjective.charAt(0)}${noun.charAt(0)}`;
 }
 
 function pickRandomOption(selectEl) {
@@ -140,15 +184,37 @@ function toggleRequirement(id, met) {
   el.classList.toggle("unmet", !met);
 }
 
-async function checkEmailUniqueAndValid() {
-  if (!emailInput.value) return;
+function togglePasswordVisibility(visible) {
+  if (visible) {
+    passwordInput.type = "text";
+    confirmPasswordInput.type = "text";
+  } else {
+    passwordInput.type = "password";
+    confirmPasswordInput.type = "password";
+  }
 
-  hideFieldError("email");
+  togglePasswordVisibilityCheckbox.checked = visible;
+}
+
+async function checkEmailUniqueAndValid(e) {
+  if (e.relatedTarget && e.relatedTarget.href) {
+    return;
+  }
+
   const emailValid = isEmailAddressValid(emailInput.value);
+  reportInputValidity("email", emailValid);
+
+  if (!emailInput.value) {
+    showFieldError("email", "This field is required");
+    return;
+  }
 
   if (!emailValid) {
     showFieldError("email", "Invalid email address");
     return;
+  } else {
+    clearInputValidityReport("email");
+    hideFieldError("email");
   }
 
   emailAbortController = new AbortController();
@@ -163,9 +229,12 @@ async function checkEmailUniqueAndValid() {
     taken
       ? showFieldError("email", "Email is already in use!")
       : hideFieldError("email");
+
+    reportInputValidity("email", !taken);
   } catch (error) {
     if (error.name === "AbortError") return; // Cancelled in-flight;
     showFieldError("email", error.message || "Email check failed");
+    reportInputValidity("email", false);
     console.error(error);
   }
 }
@@ -175,6 +244,7 @@ emailInput.addEventListener("focus", () => {
   if (errorFieldVisible.email) {
     hideFieldError("email");
   }
+  clearInputValidityReport("email");
 });
 
 emailInput.addEventListener("input", () => {
@@ -198,8 +268,21 @@ passwordInput.addEventListener("input", () => {
   updateRequirements(passwordInput.value);
 });
 
-passwordInput.addEventListener("blur", () => {
+passwordInput.addEventListener("blur", (e) => {
+  if (e.relatedTarget && e.relatedTarget.href) {
+    return;
+  }
   updatePasswordReqVisibility();
+  const isStrongPassword = meetsPasswordStrengthRequirements(
+    passwordInput.value
+  );
+  if (isStrongPassword) {
+    hideFieldError("password");
+  } else {
+    showFieldError("password", "Enter a stronger password");
+  }
+
+  reportInputValidity("password", isStrongPassword);
   updateRequirements(passwordInput.value);
 });
 
@@ -210,6 +293,7 @@ passwordInput.addEventListener("focus", () => {
 
   updatePasswordReqVisibility();
   updateRequirements(passwordInput.value);
+  clearInputValidityReport("password");
 });
 
 confirmPasswordInput.addEventListener("input", () => {
@@ -226,6 +310,22 @@ confirmPasswordInput.addEventListener("focus", () => {
   if (errorFieldVisible.confirmPassword) {
     hideFieldError("confirmPassword");
   }
+
+  clearInputValidityReport("confirmPassword");
+});
+
+confirmPasswordInput.addEventListener("blur", (e) => {
+  if (e.relatedTarget && e.relatedTarget.href) {
+    return;
+  }
+  const isStrongPassword = meetsPasswordStrengthRequirements(
+    passwordInput.value
+  );
+  reportInputValidity("confirmPassword", isStrongPassword && passwordsMatch());
+});
+
+togglePasswordVisibilityCheckbox.addEventListener("change", (e) => {
+  togglePasswordVisibility(e.currentTarget.checked);
 });
 
 continueBtn.addEventListener("click", () => {
@@ -238,6 +338,7 @@ continueBtn.addEventListener("click", () => {
   let hasError = false;
   if (!emailValid) {
     showFieldError("email", "Please enter a valid email address");
+    reportInputValidity("email", false);
     hasError = true;
   }
 
@@ -257,6 +358,9 @@ continueBtn.addEventListener("click", () => {
     hasError = true;
   }
 
+  reportInputValidity("password", passwordValid);
+  reportInputValidity("confirmPassword", passwordValid && passwordsMatch);
+
   if (hasError) return;
 
   pickRandomOption(selectAdjectivesElement);
@@ -264,11 +368,13 @@ continueBtn.addEventListener("click", () => {
   updateUsernamePreview();
   showSection("step-2");
   hideSection("step-1");
+  togglePasswordVisibility(false);
 });
 
 previousRegStepBtn.addEventListener("click", () => {
   showSection("step-1");
   hideSection("step-2");
+  togglePasswordVisibility(false);
 });
 
 selectAdjectivesElement.addEventListener("change", () => {
@@ -305,6 +411,7 @@ submitRegistrationBtn.addEventListener("click", async (e) => {
   let hasError = false;
   if (!emailValid) {
     showFieldError("email", "Please enter a valid email address");
+    reportInputValidity("email", false);
     hasError = true;
   }
 
@@ -324,6 +431,9 @@ submitRegistrationBtn.addEventListener("click", async (e) => {
     hasError = true;
   }
 
+  reportInputValidity("password", passwordValid);
+  reportInputValidity("confirmPassword", passwordValid && passwordsMatch);
+
   if (hasError) {
     hideSection("step-2");
     showSection("step-1"); // Ensures email+password error is in view
@@ -332,11 +442,13 @@ submitRegistrationBtn.addEventListener("click", async (e) => {
 
   if (!adjective) {
     showFieldError("adjectives", "Adjective selection is required");
+    reportInputValidity("adjectives", false);
     hasError = true;
   }
 
   if (!noun) {
     showFieldError("nouns", "Noun selection is required");
+    reportInputValidity("nouns", false);
     hasError = true;
   }
 
@@ -370,4 +482,13 @@ submitRegistrationBtn.addEventListener("click", async (e) => {
   }
 });
 
+openUsernameInfoDialogBtn.addEventListener("click", () => {
+  usernameInfoDialog.showModal();
+});
+
+closeUsernameInfoDialogBtn.addEventListener("click", () => {
+  usernameInfoDialog.close();
+});
+
 showSection("step-1");
+updateUsernamePreview();

@@ -1,30 +1,107 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Admin Registration</title>
-  </head>
-  <body>
-    <div id="root">
-      <%- include("partials/header.ejs", {title: "admin registration"}) %>
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="/pages/shared.css" />
+  <title>Admin Registration</title>
+  <script src="/pages/role-upgrade/admin/main.js" defer></script>
+</head>
+
+<body>
+  <div id="root" class="admin-registration__page-wrapper flex">
+    <div class="flex flex-col gap-4 md:py-4 mx-auto max-w-lg w-full">
+      <%- include("partials/header.ejs", {title: "admin registration",
+        backHref: "/profile"}) %>
       <main>
-        <p>
-          Become an anon clubhouse admin. Enter an anon admin secret passcode
-        </p>
-        <form action="/admin-registration" method="post">
-          <div>
-            <label for="admin_passcode"> admin passcode: </label>
-            <input
-              type="text"
-              name="admin_passcode"
-              id="admin_passcode"
-              placeholder="e.g. AD-908-BC"
-            />
+        <header>
+          <div class="flex flex-col gap-2 items-center">
+            <span class="uppercase text-3xl border-2 border-dashed border-gray-300 rounded-full p-3 flex items-center justify-center size-20 font-bold" style="
+                  background-color: <%= getAvatarBgColor(user.id, user.username)
+                    %>;
+                  color: <%= getAvatarTextColor(user.id, user.username) %>;
+                ">
+              <span class="leading-none align-middle"><%= getUsernameInitials(user.username) %></span>
+            </span>
+            <span class="capitalize text-lg font-medium"><%= user.username %></span>
           </div>
-          <button type="submit">apply</button>
+          <p class="text-gray-500">
+            Become an anon clubhouse admin. Enter an anon admin secret
+            passcode
+          </p>
+          <button type="button" id="help-btn" class="text-teal-600 font-medium underline cursor-pointer hover:no-underline">
+            Need help?
+          </button>
+        </header>
+        <form action="/upgrade/admin" method="post" class="flex flex-col gap-4 py-4">
+          <div class="flex flex-col gap-2">
+            <span data-field-info class="text-sm hidden text-sky-700 bg-sky-50 border border-sky-200 rounded-md px-3 py-2"></span>
+            <span data-field-error class="hidden text-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2"></span>
+            <fieldset id="admin-passcode__container" class="flex gap-x-2 items-center self-center">
+              <legend>Admin Passcode</legend>
+              <input type="text" autocomplete="off" inputmode="numeric" placeholder="0" maxlength="6" name="adminPasscode-0" id="admin-passcode-0" />
+              <input type="text" autocomplete="off" inputmode="numeric" placeholder="1" maxlength="6" name="adminPasscode-1" id="admin-passcode-1" />
+              <input type="text" autocomplete="off" inputmode="numeric" placeholder="2" maxlength="6" name="adminPasscode-2" id="admin-passcode-2" />
+              <input type="text" autocomplete="off" inputmode="numeric" placeholder="3" maxlength="6" name="adminPasscode-3" id="admin-passcode-3" />
+              <input type="text" autocomplete="off" inputmode="numeric" placeholder="4" maxlength="6" name="adminPasscode-4" id="admin-passcode-4" />
+              <input type="text" autocomplete="off" inputmode="numeric" placeholder="5" maxlength="6" name="adminPasscode-5" id="admin-passcode-5" />
+              <input type="hidden" name="adminPasscode" id="admin-passcode-value" />
+            </fieldset>
+          </div>
+          <div class="flex justify-center gap-4">
+            <button type="reset" class="hidden border rounded-md cursor-pointer py-2 px-8 capitalize" id="reset-input-fields">
+              Reset
+            </button>
+            <button class="border rounded-md cursor-pointer py-2 px-8 capitalize disabled:cursor-not-allowed disabled:opacity-50" id="submit-btn" type="submit">
+              apply
+            </button>
+          </div>
         </form>
       </main>
     </div>
-  </body>
+
+    <dialog id="info-modal" class="flex-col gap-2 border rounded-md p-4 cursor-pointer">
+      <h2 class="font-bold capitalize border-b border-b-gray-500">
+        Helpful Information
+      </h2>
+      <div class="text-sm">
+        <p>
+          Don't have an Admin Passcode yet? Here's
+          <a href="/about?tab=membership" class="underline hover:no-underline cursor-pointer" target="_blank">how to become a Member and get one</a>
+        </p>
+        <p>
+          Wondering what you actually unlock? Take a look at our
+          <a href="/about?tab=community-tiers" class="underline hover:no-underline cursor-pointer" target="_blank">community tiers</a>
+        </p>
+      </div>
+      <div class="flex justify-end mt-2">
+        <button type="button" id="close-info-modal-btn" class="border rounded-md px-4 py-1 cursor-pointer">
+          Got it!
+        </button>
+      </div>
+    </dialog>
+
+    <dialog id="submit-success-modal" class="flex-col gap-2 border rounded-md p-4 text-center cursor-pointer" style="background-color: #fef2f2; border-color: #dc2626">
+      <h2 class="font-bold capitalize" style="color: #dc2626">
+        You are an admin now
+      </h2>
+      <div class="text-sm" style="color: #71717a">
+        <p>
+          Your admin passcode was accepted. Admin-only rights are now yours.
+        </p>
+        <p>
+          What to know what's changed? View
+          <a href="/about?tab=community-tiers" target="_blank">community tiers</a>
+        </p>
+      </div>
+      <div class="flex justify-end mt-2">
+        <a href="/home" class="border rounded-md px-4 py-1" style="border-color: #e4e4e7">
+          Go to posts feed
+        </a>
+      </div>
+    </dialog>
+  </div>
+</body>
+
 </html>

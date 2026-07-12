@@ -6,9 +6,16 @@
     "name": "local",
     "options": {
       "ignoredUrls": [
-        "**/public/pages/login/styles.css",
-        "**/ignored-folder/**"
+        "**/public/pages/shared.css"
       ]
     }
-  }
+  },
+  "ignoredUrls": [
+    {
+      "domain": "shared\\.css$",
+      "hints": [
+        "*"
+      ]
+    }
+  ]
 }

@@ -1,0 +1,9 @@
+.landing__page-wrapper#root {
+  & .link-container {
+    @apply flex-1;
+  }
+
+  & .link {
+    @apply py-1 px-5 border rounded cursor-pointer inline-flex w-full capitalize text-center justify-center text-lg items-center;
+  }
+}

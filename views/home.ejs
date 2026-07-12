@@ -1,39 +1,152 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ANON MEMBERS</title>
-  </head>
-  <body>
-    <header>anon clubhouse feed</header>
-    <% if (infos && infos.length > 0) { %>
-    <div class="flash-info"><%= infos[0] %></div>
-    <% } %>
 
-    <% if (user) { %>
-    <p>Welcome, <%= user.username %></p>
-    <a href="/create-post" class="...">+ New Post</a>
-    <form action="/logout" method="POST" class="inline">
-      <button type="submit">Log Out</button>
-    </form>
-    <% } else { %>
-    <div class="guest-banner ...">
-      Browsing as a guest. <a href="/register">Register</a> or
-      <a href="/login">Log in</a> to join the conversation.
-    </div>
-    <% } %>
-    <% if (posts && posts.length > 0) { %> <% posts.forEach(post => { %>
-    <div class="post">
-      <span><%= getPostAuthorDisplayName(post, user) %></span>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANON MEMBERS</title>
+  <link rel="stylesheet" href="/pages/shared.css" />
+  <script src="/pages/shared.js" defer></script>
+  <script src="/pages/home/main.js" defer></script>
+</head>
 
-      <p><%= post.content %></p>
+<body>
+  <%- include("partials/flash.ejs") %>
 
-      <% if (user && (user.id === post.user_id || user.is_admin)) { %>
-      <!-- options menu: edit/delete -->
+  <div id="root" class="min-h-dvh feed__page-wrapper w-full">
+    <%- include("partials/notif.ejs") %>
+    <section class="min-h-dvh w-full max-w-xl mx-auto relative flex flex-col gap-4">
+      <header class="flex py-3 px-4 rounded-md items-center m-3 border">
+        <h1 class="text-2xl flex-1 font-bold capitalize">anon feed</h1>
+        <div class="self-end">
+          <a href="/profile">
+            <span class="sr-only">View user profile</span>
+            <% if (user) { %>
+            <span class="uppercase text-3xl border-2 border-dashed border-gray-300 rounded-full p-3 flex items-center justify-center size-14 font-bold" style="
+                  background-color: <%= getAvatarBgColor(user.id, user.username)
+                    %>;
+                  color: <%= getAvatarTextColor(user.id, user.username) %>;
+                ">
+              <span class="leading-none align-middle"><%= getUsernameInitials(user.username) %></span>
+            </span>
+            <% } else { %>
+            <span class="uppercase text-3xl border-2 border-dashed border-gray-300 rounded-full p-px flex items-center justify-center size-14 bg-gray-100 text-gray-400">
+              <img class="w-full h-full" src="/images/icons/icon-guest-avatar.svg" alt="" />
+            </span>
+            <% } %>
+          </a>
+        </div>
+      </header>
+
+      <% if (posts && posts.length > 0) { %>
+      <div class="flex flex-1 flex-col gap-4 max-w-xl w-full mx-auto px-5">
+        <% posts.forEach(post => { %>
+        <div class="flex flex-col gap-4 border rounded-lg p-3" data-post-id="<%= post.post_id %>">
+          <header class="flex items-center gap-3 py-2 px-3 rounded-md border">
+            <% if (user) { %>
+            <div class="uppercase text-sm border-2 border-dashed rounded-full p-3 flex items-center justify-center size-8 font-bold" style="
+                  background-color: <%=
+                    getAvatarBgColor(post.author_id, post.author_username) %>;
+                  color: <%=
+                    getAvatarTextColor(post.author_id, post.author_username) %>;
+                ">
+              <span><%= getUsernameInitials(post.author_username) %></span>
+            </div>
+            <% } else { %>
+            <span class="uppercase text-sm border-2 border-dashed border-gray-300 rounded-full p-px flex items-center justify-center size-8 bg-gray-100 text-gray-400">
+              <img src="/images/icons/icon-guest-avatar.svg" alt="" />
+            </span>
+            <% } %>
+            <h4 class="text-base flex-1">
+              <%= getPostAuthorDisplayName(post, user) %>
+            </h4>
+            <% if (user && (user.id === post.author_id || user.is_admin)) { %>
+            <div class="relative inline-block">
+              <button type="button" class="options-menu-btn inline-flex w-full justify-center border rounded-md bg-white/10 px-1 py-px text-sm font-semibold cursor-pointer inset-ring-1 inset-ring-white/5 hover:bg-white/20">
+                <span class="sr-only">Display options menu</span>
+                <img src="/images/icons/icon-menu.svg" alt="" />
+              </button>
+              <div data-closed class="popover absolute top-full right-0 hidden w-40 origin-top-right divide-y divide-white/10 rounded-md bg-gray-800 outline-1 -outline-offset-1 outline-white/10 transition transition-discrete data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-100 data-enter:ease-out data-leave:duration-75 data-leave:ease-in">
+                <% if (user.id === post.author_id) { %>
+                <!-- Own post -->
+                <div class="py-1">
+                  <a href="/post/<%= post.post_id %>/edit" class="w-full block text-center cursor-pointer hover:opacity-75 edit-post px-4 py-2 text-sm text-gray-300 focus:bg-white/5 focus:text-white focus:outline-hidden">
+                    Edit
+                  </a>
+                </div>
+                <% } %>
+                <div class="py-1">
+                  <button type="button" class="w-full cursor-pointer hover:opacity-50 delete-post block px-4 py-2 text-sm text-gray-300 focus:bg-white/5 focus:text-white focus:outline-hidden">
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <% } %>
+          </header>
+          <p class="border rounded-md py-2 px-4">
+            <%- renderInlineMarkdown(post.content) %>
+          </p>
+          <div class="border rounded-md py-2 px-4 w-full italic opacity-70 text-end" title="<%= getExactDateTimeFormat(post.last_updated) %>">
+            <%= getRelativeDateFormat(post.last_updated) %>
+          </div>
+        </div>
+        <% }) %>
+      </div>
+      <% }  else {%>
+      <p>There are currently no posts</p>
       <% } %>
-    </div>
-    <% }) %>
-    <% } %>
-  </body>
+
+      <% if (postWindow && postWindow.length > 0) { %>
+
+      <div class="flex py-3 px-4 rounded-md items-center gap-4 m-3 border">
+        <% if (prevPage) { %>
+        <a href="/home?page=<%= prevPage %>">Previous</a>
+        <% } else { %>
+        <span>Previous</span>
+        <% }%>
+        <div class="flex-1 flex gap-2 items-center">
+          <% postWindow.forEach((pageNum) => { %>
+          <% if (pageNum === currentPage) { %>
+          <span class="py-1 px-2 rounded inline-flex text-white font-medium bg-accent"><%= pageNum %></span>
+          <% } else { %>
+          <a href="/home?page=<%= pageNum %>" class="border py-1 px-2 rounded inline-flex"><%= pageNum %></a>
+          <% } %>
+          <% }); %>
+        </div>
+        <% if (nextPage) { %>
+        <a href="/home?page=<%= nextPage %>">Next</a>
+        <% } else { %>
+        <span>Next</span>
+        <% }%>
+      </div>
+      <% } %>
+
+      <% if (user) { %>
+      <a href="/post/create" class="fixed bottom-[10%] right-[10%]"><span class="sr-only">Create New Post</span>
+        <span class="size-14 border rounded-xl inline-flex bg-blue-300/60">
+          <img src="/images/icons/new-post-icon.svg" alt="" />
+        </span>
+      </a>
+      <% }  %>
+    </section>
+
+    <dialog id="delete-post" class="flex-col gap-2 border rounded-md p-4 text-center capitalize cursor-pointer" style="background-color: #fef2f2; border-color: #dc2626">
+      <h2 class="font-bold" style="color: #dc2626">Delete Post</h2>
+      <div class="text-sm" style="color: #71717a">
+        Are you sure you want to delete this post? This action is irreversible
+      </div>
+      <div class="flex gap-2 justify-center mt-2">
+        <button type="button" id="cancel-post-deletion-btn" class="border rounded-md px-4 py-1" style="border-color: #e4e4e7">
+          cancel
+        </button>
+        <button type="button" id="confirm-post-deletion-btn" class="border rounded-md px-4 py-1 capitalize cursor-pointer" style="border-color: #0d9488; color: #0d9488">
+          confirm
+        </button>
+      </div>
+    </dialog>
+  </div>
+</body>
+
 </html>

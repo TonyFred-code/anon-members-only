@@ -8,6 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.0] - 2026-07-12
+
+### Added
+
+- Added role upgrade for users (member to admin and registered to member)
+  via upgrade codes
+- Added Pagination for posts feed page
+- Added new post and guest mode icons
+- Added user event (actions) driven notification system for delete actions
+  related to post activity
+- Added relative timestamps to individual posts on post feed and profile page
+- Added permanent account deletion
+- Added deletion of all created posts
+- Added a lock on demo accounts making them view-only
+- Added markdown inputs (bold and italics only) for post creation and edit
+
 ## [0.3.0] - 2026-06-23
 
 ### Added

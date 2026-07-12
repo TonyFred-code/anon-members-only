@@ -1,63 +1,301 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="/pages/shared.css" />
-    <% if (user) {%>
-    <title><%= getDisplayNameFromUsername(user.username) %> | Profile</title>
 
-    <% } else { %>
-    <title>Visitor | Profile</title>
-    <% } %>
-  </head>
-  <body>
-    <div id="root">
-      <%- include("partials/header.ejs", {title: "profile"}) %> <% if (errors &&
-      errors.length > 0) { %>
-      <span
-        class="flash-error block bg-red-50 text-red-600 border border-red-200 p-3 rounded-lg font-medium text-xs mb-4 w-max"
-      >
-        <%= errors[0] %>
-      </span>
-      <% } %>
-      <main>
-        <% if (!user) { %>
-        <section>
-          <h1>You're not logged in</h1>
-          <p>Log in or register to view your profile.</p>
-          <ul>
-            <li><a href="/login">Log in</a></li>
-            <li><a href="/register">Register</a></li>
-          </ul>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="/pages/shared.css" />
+  <script src="/pages/shared.js" defer></script>
+  <% if (user) {%>
+  <title><%= getDisplayNameFromUsername(user.username) %> | Profile</title>
+  <!-- Guest view has no interactive elements requiring main.js -->
+  <script type="module" src="/pages/profile/main.js" defer></script>
+  <% if (user.is_admin) {%>
+  <!-- Admin view specific script -->
+  <script type="module" src="/pages/profile/admin.js" defer></script>
+  <% } %>
+
+  <% } else { %>
+  <title>Visitor | Profile</title>
+  <% } %>
+</head>
+
+<body>
+  <div id="root" class="profile__page-wrapper flex justify-center">
+    <div class="max-w-xl w-full flex flex-col gap-5">
+      <%- include("partials/header.ejs", {title: "profile", backHref:
+        "/home"}) %> <%- include("partials/flash.ejs") %> <% if (user) { %> <%-
+        include("partials/notif.ejs") %> <% } %>
+      <main class="w-full flex flex-col gap-4 items-center">
+        <header class="flex flex-col gap-2 items-center">
+          <% if (user) { %>
+          <span class="uppercase text-3xl border-2 border-dashed border-gray-300 rounded-full p-3 flex items-center justify-center size-20 font-bold" style="
+                background-color: <%= getAvatarBgColor(user.id, user.username)
+                  %>;
+                color: <%= getAvatarTextColor(user.id, user.username) %>;
+              ">
+            <span class="leading-none align-middle"><%= getUsernameInitials(user.username) %></span>
+          </span>
+          <h1 class="capitalize text-lg font-medium"><%= user.username %></h1>
+
+          <% } else { %>
+          <span class="uppercase text-sm border-2 border-dashed border-gray-300 rounded-full p-px flex items-center justify-center size-20 bg-gray-100 text-gray-400">
+            <img src="/images/icons/icon-guest-avatar.svg" alt="" />
+          </span>
+          <h1 class="text-lg font-medium">You are in guest mode</h1>
+          <% } %>
+        </header>
+
+        <% if (user) { %>
+        <section data-view="options" class="flex self-center flex-col gap-3 border rounded-md p-3 w-full max-w-sm">
+          <div data-view-name="options" class="*:border *:rounded-sm *:py-2 *:px-3 *:capitalize *:text-left flex flex-col gap-3 *:cursor-pointer">
+            <button data-show-view="user-information" type="button">
+              user information
+            </button>
+
+            <button data-show-view="posts" type="button">posts</button>
+
+            <button data-show-view="settings" type="button">settings</button>
+
+            <a href="/about">about</a>
+
+            <button type="button" id="logout-btn">log out</button>
+          </div>
+          <div data-view-name="user-information" class="flex-col gap-5">
+            <div class="flex gap-3 items-center">
+              <button data-close-view class="border rounded-full size-8 p-2 text-2xl flex items-center justify-center cursor-pointer">
+                <span class="sr-only">close</span>
+                <span>&times;</span>
+              </button>
+              <h3 class="flex-1 text-lg font-medium capitalize">
+                User Information
+              </h3>
+            </div>
+            <div class="flex flex-col gap-3 *:border *:rounded *:flex *:flex-col *:py-1 *:px-2">
+              <div>
+                <span class="capitalize">username</span>
+                <span class="text-right capitalize"><%= user.username %></span>
+              </div>
+
+              <div>
+                <span class="capitalize">email address</span>
+                <span class="text-right"><%= user.email %></span>
+              </div>
+
+              <div>
+                <span class="capitalize">user status</span>
+                <span class="text-right">
+                  <% if (user.is_admin) { %>Admin <% } else if
+                    (user.is_member) { %>Member <% } else { %>Registered <% } %>
+                  <% if (user.is_demo) { %>
+                  <strong>(Demo account)</strong>
+                  <% } %>
+                </span>
+              </div>
+              <div>
+                <span class="capitalize"> anonymous tag</span>
+                <span class="text-right">
+                  <%= "anon-" + user.id.slice(0, 4) + "-" + user.id.slice(4,
+                    8) %>
+                </span>
+              </div>
+            </div>
+          </div>
+          <div data-view-name="posts" class="flex-col gap-3">
+            <div class="flex gap-3 items-center">
+              <button data-close-view class="border rounded-full size-8 p-2 text-2xl flex items-center justify-center cursor-pointer">
+                <span class="sr-only">close</span>
+                <span>&times;</span>
+              </button>
+              <h3 class="flex-1 text-lg font-medium capitalize">
+                Your posts
+              </h3>
+            </div>
+            <% if (typeof posts !== "undefined" && posts && posts.length > 0)
+              { %>
+            <div class="flex flex-col gap-4">
+              <% posts.forEach((post) => { %>
+              <div class="border rounded-md p-2 flex flex-col gap-2" data-post-id="<%= post.id %>">
+                <div class="border rounded-md py-2 px-4 w-full italic opacity-70 text-end" title="<%= getExactDateTimeFormat(post.last_updated) %>">
+                  <%= getRelativeDateFormat(post.last_updated) %>
+                </div>
+                <div>
+                  <p class="border rounded-md py-2 px-4">
+                    <%- renderInlineMarkdown(post.content) %>
+                  </p>
+                </div>
+                <div class="flex gap-3 *:flex-1 *:py-2 *:px-3 *:capitalize *:cursor-pointer *:border *:rounded *:text-center">
+                  <a href="/post/<%= post.id %>/edit">edit</a><button type="button" class="delete-post">delete</button>
+                </div>
+              </div>
+              <% }) %>
+            </div>
+            <% } else { %>
+            <div>
+              <p>You are yet to create any post</p>
+              <a href="/post/create">Create Post</a>
+            </div>
+            <% } %>
+          </div>
+          <div data-view-name="settings" class="flex-col gap-4">
+            <div class="flex gap-3 items-center">
+              <button data-close-view class="border rounded-full size-8 p-2 text-2xl flex items-center justify-center cursor-pointer">
+                <span class="sr-only">close</span>
+                <span>&times;</span>
+              </button>
+              <h3 class="flex-1 text-lg font-medium capitalize">Settings</h3>
+            </div>
+            <div class="flex flex-col *:text-left *:py-2 *:px-4 *:rounded *:border gap-4 *:cursor-pointer *:capitalize">
+              <% if (user.is_admin) { %>
+              <button type="button" id="referral-code-modal-btn">
+                referral code
+              </button>
+              <% } else if (user.is_member) { %>
+              <a href="/upgrade/admin">Admin Registration</a>
+              <% } else {%>
+              <a href="/upgrade/member">Membership Registration</a>
+              <% }%>
+              <button type="button" id="delete-account-btn">
+                delete account
+              </button>
+              <button type="button" id="delete-all-posts-btn">
+                delete posts
+              </button>
+            </div>
+          </div>
         </section>
         <% } else { %>
-        <section>
-          <h1><%= user.username %></h1>
-
-          <ul>
-            <li>
-              Email:
-              <%= user.email %>
-            </li>
-            <li>
-              Role:
-              <% if (user.is_admin) { %>Admin
-              <% } else if (user.is_member) { %>Member
-              <% } else { %>Registered
-              <% } %>
-            </li>
-            <% if (user.is_demo) { %>
-            <li><strong>Demo account</strong></li>
-            <% } %>
-          </ul>
-
-          <form action="/logout" method="POST">
-            <button type="submit">Log out</button>
-          </form>
+        <section class="flex self-center flex-col gap-3 border rounded-md p-3 w-full max-w-sm *:border *:rounded-sm *:py-2 *:px-3 *:capitalize">
+          <a href="/about">about</a>
+          <a href="/register">register</a>
+          <a href="/login">log in</a>
         </section>
         <% } %>
       </main>
     </div>
-  </body>
+    <% if (user) { %>
+    <dialog id="logout-modal" class="flex-col gap-2 border rounded-md p-4 text-center">
+      <h2 class="font-bold text-lg w-full border-b">Leaving Us?</h2>
+      <p>Are you sure you want to log out?</p>
+      <form action="/logout" method="POST" class="flex gap-4 items-center *:border *:rounded *:py-2 *:px-4 *:cursor-pointer *:flex-1">
+        <button type="button" id="cancel-logout">Cancel</button>
+        <button type="submit" id="confirm-logout">Log out</button>
+      </form>
+    </dialog>
+
+    <dialog id="delete-account-success" class="flex-col gap-2 border rounded-md p-4">
+      <h2 class="font-bold text-lg w-full text-center border-b">
+        Account Deleted
+      </h2>
+      <p>You account has been deleted permanently!</p>
+      <div class="flex gap-3 *:flex-1 items-center *:border *:rounded-md *:cursor-pointer *:py-2 *:px-4">
+        <button type="button" id="close-delete-account-success">
+          Got it!
+        </button>
+      </div>
+    </dialog>
+
+    <dialog id="delete-all-posts-success" class="flex-col gap-2 border rounded-md p-4">
+      <h2 class="font-bold text-lg w-full text-center border-b">
+        Posts Deleted
+      </h2>
+      <p data-msg-container></p>
+      <div class="flex gap-3 *:flex-1 items-center *:border *:rounded-md *:cursor-pointer *:py-2 *:px-4">
+        <button type="button" id="close-delete-all-posts-success">
+          Got it!
+        </button>
+      </div>
+    </dialog>
+
+    <dialog id="delete-account-modal" class="flex-col gap-2 border rounded-md p-4">
+      <h2 class="font-bold text-lg w-full border-b text-center">
+        Account Deletion
+      </h2>
+      <p>Please confirm account deletion by entering your password</p>
+      <p>This action is irreversible!</p>
+      <form action="/account" method="POST" class="flex flex-col gap-4 items-center *:py-2 *:px-4 *:cursor-pointer *:flex-1">
+        <div class="flex gap-2 flex-col">
+          <span data-delete-account-error="password" class="text-sm border bg-[#DC2626]/20 py-2 px-3 rounded text-[#DC2626] hidden"></span>
+          <div class="flex md:flex-row flex-col gap-2 md:items-center">
+            <label for="password" class="capitalize">password:</label>
+            <input data-input="password" data-validity="default" type="password" name="password" id="delete-account-password" autocomplete="current-password" placeholder="****************" class="border py-2 px-3 rounded-md flex-1 disabled:opacity-50 disabled:cursor-not-allowed" />
+          </div>
+
+          <label class="flex gap-1 cursor-pointer items-center">
+            <input type="checkbox" name="toggle" class="cursor-pointer" id="toggle-delete-account-password-toggle" />
+            <span class="select-none">Show password</span>
+          </label>
+        </div>
+        <div class="flex flex-col md:flex-row gap-3 *:flex-1 items-center *:border *:rounded-md *:cursor-pointer *:py-2 *:px-4">
+          <button type="button" id="cancel-delete-account">Cancel</button>
+          <button type="submit" id="confirm-delete-account">Delete</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="delete-all-posts-modal" class="flex-col gap-2 border rounded-md p-4">
+      <h2 class="font-bold text-lg w-full border-b text-center">
+        Delete All Posts
+      </h2>
+      <p>
+        Please confirm that you want to delete
+        <strong>all your posts</strong> by entering your password
+      </p>
+      <p>This action is irreversible!</p>
+      <form action="/posts/delete" method="POST" class="flex flex-col gap-4 items-center *:py-2 *:px-4 *:cursor-pointer *:flex-1">
+        <div class="flex gap-2 flex-col">
+          <span data-delete-all-posts-error="password" class="text-sm border bg-[#DC2626]/20 py-2 px-3 rounded text-[#DC2626] hidden"></span>
+          <div class="flex md:flex-row flex-col gap-2 md:items-center">
+            <label for="password" class="capitalize">password:</label>
+            <input data-input="password" data-validity="default" type="password" name="password" id="delete-all-posts-password" autocomplete="current-password" placeholder="****************" class="border py-2 px-3 rounded-md flex-1 disabled:opacity-50 disabled:cursor-not-allowed" />
+          </div>
+
+          <label class="flex gap-1 cursor-pointer items-center">
+            <input type="checkbox" name="toggle" class="cursor-pointer" id="toggle-delete-all-posts-password-toggle" />
+            <span class="select-none">Show password</span>
+          </label>
+        </div>
+        <div class="flex flex-col md:flex-row gap-3 *:flex-1 items-center *:border *:rounded-md *:cursor-pointer *:py-2 *:px-4">
+          <button type="button" id="cancel-delete-all-posts">Cancel</button>
+          <button type="submit" id="confirm-delete-all-posts">Delete</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="delete-post" class="flex-col gap-2 border rounded-md p-4 text-center capitalize cursor-pointer" style="background-color: #fef2f2; border-color: #dc2626">
+      <h2 class="font-bold" style="color: #dc2626">Delete Post</h2>
+      <div class="text-sm" style="color: #71717a">
+        Are you sure you want to delete this post? This action is irreversible
+      </div>
+      <div class="flex gap-2 justify-center mt-2">
+        <button type="button" id="cancel-post-deletion-btn" class="border rounded-md px-4 py-1" style="border-color: #e4e4e7">
+          cancel
+        </button>
+        <button type="button" id="confirm-post-deletion-btn" class="border rounded-md px-4 py-1 capitalize cursor-pointer" style="border-color: #0d9488; color: #0d9488">
+          confirm
+        </button>
+      </div>
+    </dialog>
+    <% } %>
+
+    <% if (user && user.is_admin) { %>
+    <dialog id="referral-code-modal" class="flex-col gap-2 border rounded-md p-4 text-center capitalize cursor-pointer" data-referral-code="<%= referralCode.code %>">
+      <h2 class="font-bold">Referral Code</h2>
+      <div class="rounded p-2 border">
+        <span><%= referralCode.code %></span>
+        <button type="button" id="copy-code">copy</button>
+      </div>
+      <p>
+        Number of uses left: <%= referralCode.max_uses - referralCode.uses %>
+      </p>
+      <div class="flex gap-2 justify-center mt-2">
+        <button type="button" id="close-referral-code-modal" class="border rounded-md px-4 py-1" style="border-color: #e4e4e7">
+          cancel
+        </button>
+      </div>
+    </dialog>
+    <% } %>
+  </div>
+</body>
+
 </html>

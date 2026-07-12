@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="/pages/shared.css" />
+  <title>About Anon Clubhouse</title>
+  <script src="/pages/about/main.js" defer></script>
+</head>
+
+<body class="overflow-y-scroll">
+  <div id="root" class="about__page-wrapper flex-col flex py-3">
+    <div class="w-full max-w-lg self-center">
+      <%- include('partials/header.ejs', { title: "about", backHref:
+        "/profile" }) %>
+      <main class="flex flex-col gap-8 py-8">
+        <header class="flex items-center text-lg font-medium justify-center">
+          <h2>The Anon Codex (FAQ)</h2>
+        </header>
+        <section>
+          <div data-tab-state="closed" data-tab-name="about-clubhouse">
+            <button type="button" data-toggle-tab="about-clubhouse">
+              <span data-tab-title> What is the ANON Clubhouse? </span>
+              <span class="close-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                </svg>
+              </span>
+            </button>
+            <div data-tab-content>
+              <p>
+                The Anon Clubhouse is an exclusive, gated community built on
+                conditional privacy. It is a space where members can share
+                thoughts openly with each other while remaining entirely
+                anonymous to the outside world.
+              </p>
+            </div>
+          </div>
+
+          <div data-tab-state="closed" data-tab-name="anonymity">
+            <button type="button" data-toggle-tab="anonymity">
+              <span data-tab-title> How anonymity works? </span>
+              <span class="close-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                </svg>
+              </span>
+            </button>
+            <div data-tab-content>
+              <p>
+                It depends entirely on your clearance tier within the
+                community:
+              </p>
+
+              <p>
+                The Outside (Guests & Registered Users): Visitors looking into
+                the clubhouse can read post content but will only see a
+                randomized cryptographic mask (anon-xxxx-xxxx) instead of a
+                real author name.
+              </p>
+
+              <p>
+                The Inside (Members & Admins): Once you cross the threshold
+                into full membership, the veil is lifted. You will be able to
+                see the true unique username of whoever wrote every post.
+              </p>
+            </div>
+          </div>
+
+          <div data-tab-state="closed" data-tab-name="username-system">
+            <button type="button" data-toggle-tab="username-system">
+              <span data-tab-title> Username system </span>
+              <span class="close-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                </svg>
+              </span>
+            </button>
+            <div data-tab-content>
+              <p>We do not use standard, identifiable real-world names.</p>
+
+              <p>
+                During registration, your clubhouse identity is forged by
+                pairing a curated adjective and noun of your choice with a
+                randomized four-digit sequence (e.g., Swift-River-5689).
+              </p>
+              <p>
+                This keeps your external identity perfectly safe while
+                maintaining a consistent persona inside the gates.
+              </p>
+            </div>
+          </div>
+
+          <div data-tab-state="closed" data-tab-name="membership">
+            <button type="button" data-toggle-tab="membership">
+              <span data-tab-title>Becoming a member?</span>
+              <span class="close-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                </svg>
+              </span>
+            </button>
+            <div data-tab-content>
+              <p>
+                To become a true Member and unlock the identities on the feed,
+                you must submit a valid Admin Referral Code on your Membership
+                page.
+              </p>
+              <p>
+                Because our community relies on absolute trust, these codes
+                are high-clearance keys generated exclusively by platform
+                Administrators. You must obtain one from an active Admin who
+                can vouch for your presence.
+              </p>
+            </div>
+          </div>
+
+          <div data-tab-state="closed" data-tab-name="community-tiers">
+            <button type="button" data-toggle-tab="community-tiers">
+              <span> Community tiers </span>
+              <span class="close-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                </svg>
+              </span>
+            </button>
+            <div data-tab-content>
+              <p>Our community operates on a strict four-tier hierarchy:</p>
+
+              <ul class="flex flex-col gap-1 pl-3">
+                <li>
+                  Anonymous: Casual outsiders. Can read the feed, but cannot
+                  post and cannot see authors.
+                </li>
+
+                <li>
+                  Registered: Initiates. Can create, edit, and delete their
+                  own posts, but authors remain hidden.
+                </li>
+
+                <li>
+                  Member: Insiders. Enjoy full posting capabilities and can
+                  permanently see who wrote every post.
+                </li>
+
+                <li>
+                  Admin: Overseers. Hold absolute moderation privileges,
+                  including the ability to issue referral codes and remove any
+                  post from the abyss.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+
+</html>

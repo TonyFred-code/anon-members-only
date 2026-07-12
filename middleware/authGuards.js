@@ -21,6 +21,20 @@ function redirectIfAuthenticated(req, res, next) {
   return res.redirect("/home");
 }
 
+function redirectIfMember(req, res, next) {
+  if (!req.user?.is_member) return next();
+
+  req.flash("info", "You are already a member!");
+  return res.redirect("/profile");
+}
+
+function redirectIfAdmin(req, res, next) {
+  if (!req.user?.is_admin) return next();
+
+  req.flash("info", "You are already an admin!");
+  return res.redirect("/profile");
+}
+
 function requireAuth(req, res, next) {
   if (!req.user) {
     req.session.redirectTo = req.originalUrl; // Allows intended destination redirect
@@ -40,9 +54,33 @@ function requireMember(req, res, next) {
   next();
 }
 
+function requireNonDemo(req, res, next) {
+  if (req.user?.is_demo) {
+    if (req.accepts("json")) {
+      return res.status(403).json({
+        status: "demo_restricted",
+        errors: [
+          {
+            path: "network",
+            msg: "Demo accounts cannot perform this action",
+          },
+        ],
+      });
+    }
+
+    req.flash("info", "Demo accounts cannot perform this action");
+    return res.redirect("/home");
+  }
+
+  next();
+}
+
 export {
   enforceUserLoggedOut,
   requireAuth,
   requireMember,
   redirectIfAuthenticated,
+  requireNonDemo,
+  redirectIfMember,
+  redirectIfAdmin,
 };
