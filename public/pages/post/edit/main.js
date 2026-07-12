@@ -12,7 +12,6 @@ const charCount = document.getElementById("char-count");
 const charRing = document.getElementById("char-percent-ring");
 const contentError = document.getElementById("content-error");
 const previewContent = document.getElementById("preview-content");
-const previewActions = document.getElementById("preview-actions");
 const successBanner = document.getElementById("success-banner");
 const failBanner = document.getElementById("fail-banner");
 const updateBtn = document.getElementById("publish-btn");
@@ -155,7 +154,6 @@ function showPreview() {
 
   previewContent.innerHTML = renderInlineMarkdown(textarea.value);
   formWrapper.dataset.view = "preview";
-  previewActions.classList.remove("hidden");
 }
 
 function showEdit() {
