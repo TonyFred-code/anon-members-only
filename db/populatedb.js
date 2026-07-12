@@ -168,7 +168,7 @@ async function main() {
       demoRegularUser.rows[0]?.id ||
       (
         await client.query(
-          `SELECT id FROM users WHERE email = 'ghost@anonpost.com'`
+          `SELECT id FROM users WHERE email = 'demo.regular@anonpost.com'`
         )
       ).rows[0].id;
 
