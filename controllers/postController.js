@@ -62,7 +62,12 @@ async function editPostGet(req, res) {
   try {
     const post = await getPostById(id);
 
-    if (!post || post.user_id !== activeUser?.id) {
+    if (!post) {
+      req.flash("error", "Post could not be retrieved");
+      return res.redirect("/home");
+    }
+
+    if (post.user_id !== activeUser?.id) {
       req.flash("error", "You are can only edit your own posts!");
       return res.redirect("/home");
     }
