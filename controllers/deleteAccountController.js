@@ -1,7 +1,7 @@
 import { deleteUserAccount, getUserByEmail } from "../db/queries.js";
 import { validPassword } from "../lib/passwordUtils.js";
 
-async function deleteAccount(req, res) {
+async function deleteAccount(req, res, next) {
   const password = req.body.password;
 
   try {
