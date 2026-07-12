@@ -34,7 +34,7 @@ function handleSubmissionFailure() {
   submitBtn.classList.add("error");
   setTimeout(() => {
     submitBtn.classList.remove("error");
-    submitBtn.textContent = "Submit";
+    submitBtn.textContent = "log in";
   }, 800);
 }
 
