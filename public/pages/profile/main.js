@@ -385,7 +385,7 @@ async function handleDeleteAllPosts(e) {
         return;
       }
 
-      handleDeleteAccountError(
+      handleDeleteAllPostsError(
         data.errors[0]?.msg ||
           "Failed to delete all your posts. Please try again"
       );
