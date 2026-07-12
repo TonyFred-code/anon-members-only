@@ -311,7 +311,7 @@ async function handleDeleteAccount(e) {
     return;
   }
 
-  deleteAccountFormElements.password.disable = true;
+  deleteAccountFormElements.password.disabled = true;
   confirmDeleteAccountBtn.disabled = true;
   confirmDeleteAccountBtn.textContent = "Loading...";
 
