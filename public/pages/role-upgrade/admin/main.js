@@ -14,7 +14,7 @@ const closeInfoModalElm = document.querySelector("button#close-info-modal-btn");
 
 const submitErrElm = document.querySelector("span[data-field-error]");
 
-const MAX_CHAR_LENGTH = 8;
+const MAX_CHAR_LENGTH = 6;
 
 function isValidInput(value) {
   return /\d/.test(value);
@@ -263,7 +263,7 @@ async function handleSubmit(e) {
   const adminPasscode = adminPasscodeValueElm.value;
 
   if (adminPasscode.length !== MAX_CHAR_LENGTH) {
-    showSubmissionError("Passcode must be 8-characters long!");
+    showSubmissionError("Passcode must be 6-digits long!");
     return;
   }
 

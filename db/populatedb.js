@@ -49,7 +49,7 @@ async function main() {
 
       CREATE TABLE IF NOT EXISTS "referral_codes" (
         "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-        "code" varchar(8) UNIQUE NOT NULL,
+        "code" varchar(6) UNIQUE NOT NULL,
         "admin_id" uuid UNIQUE NOT NULL,
         "uses" integer DEFAULT 0,
         "max_uses" integer DEFAULT 5,
@@ -192,7 +192,7 @@ async function main() {
     await client.query(
       `
       INSERT INTO referral_codes (code, admin_id, max_uses)
-      VALUES ('D4A7R3K9', $1, 999)
+      VALUES ('D4A7R3', $1, 999)
       ON CONFLICT (code) DO NOTHING;
     `,
       [adminId]
@@ -235,7 +235,7 @@ async function main() {
     console.log("   Admin  → demo.admin@anonpost.com  / DemoAdmin1!");
     console.log("   Member → demo.member@anonpost.com / DemoMember1!");
     console.log("   Regular → demo.regular@anonpost.com / DemoRegular1!");
-    console.log("   Referral code: D4A7R3K9");
+    console.log("   Referral code: D4A7R3");
     console.log("");
     console.log("🎉 Your clubhouse is ready!");
   } catch (error) {

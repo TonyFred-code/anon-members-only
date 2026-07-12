@@ -11,7 +11,7 @@ function memberUpgradeGet(req, res) {
 function buildReferralCode(req, res, next) {
   const referralCode =
     req.body.referralCode ||
-    Array.from({ length: 8 }, (_, i) =>
+    Array.from({ length: 6 }, (_, i) =>
       typeof req.body[`referralCode-${i}`] === "string"
         ? req.body[`referralCode-${i}`]
         : ""
@@ -87,7 +87,7 @@ function adminUpgradeGet(req, res) {
 function buildAdminPasscode(req, res, next) {
   const adminPasscode =
     req.body.adminPasscode ||
-    Array.from({ length: 8 }, (_, i) =>
+    Array.from({ length: 6 }, (_, i) =>
       typeof req.body[`adminPasscode-${i}`] === "string"
         ? req.body[`adminPasscode-${i}`]
         : ""
@@ -123,7 +123,7 @@ function getCharacterPool() {
 function generateReferralCode(alphabetList, digitList) {
   const referralCodeCharList = [];
 
-  const MAX_CHAR_LENGTH = 8;
+  const MAX_CHAR_LENGTH = 6;
 
   for (let index = 0; index < MAX_CHAR_LENGTH; index++) {
     switch (index % 2) {

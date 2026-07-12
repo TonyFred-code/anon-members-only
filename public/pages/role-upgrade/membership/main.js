@@ -39,7 +39,7 @@ const submitErrorTypes = {
   },
 };
 
-const MAX_CHAR_LENGTH = 8;
+const MAX_CHAR_LENGTH = 6;
 function isValidInput(value, currentIndex) {
   let valid = false;
   switch (currentIndex % 2) {
@@ -101,7 +101,7 @@ function showInputInfo(currentIndex) {
       msg = "This field takes only digits. Excluding 0 and 1";
       break;
     default:
-      msg = "Enter 8-character referral code";
+      msg = "Enter 6-character referral code";
       break;
   }
 
@@ -309,6 +309,7 @@ async function handleSubmit(e) {
   e.preventDefault();
 
   const referralCode = referralCodeValueElm.value;
+
   submitBtn.textContent = "Verifying...";
   submitBtn.disabled = true;
 

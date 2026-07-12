@@ -7,8 +7,8 @@ const memberUpgradeValidationRules = [
     .withMessage("Invalid referral code")
     .bail()
     .isLength({
-      max: 8,
-      min: 8,
+      max: 6,
+      min: 6,
     })
     .withMessage("Invalid referral code")
     .bail()
@@ -42,8 +42,8 @@ const adminUpgradeValidationRules = [
     .withMessage("Invalid admin passcode")
     .bail()
     .isLength({
-      min: 8,
-      max: 8,
+      min: 6,
+      max: 6,
     })
     .withMessage("Invalid admin passcode"),
 ];
