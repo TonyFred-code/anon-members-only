@@ -266,7 +266,7 @@ function handleDeleteAllPostsError(msg) {
 }
 
 function clearDeleteAllPostsError() {
-  deleteAccountErrElm.classList.add("hidden");
+  deleteAllPostsErrElm.classList.add("hidden");
 }
 
 function handleAllPostsDeleteSuccess(statusType, deleteCount) {
