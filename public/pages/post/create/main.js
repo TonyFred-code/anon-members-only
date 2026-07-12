@@ -33,7 +33,7 @@ const errorFieldVisible = {
 };
 
 function showFieldError(field, errorMsg) {
-  const element = document.querySelector(`[data-field-error="${field}"`);
+  const element = document.querySelector(`[data-field-error="${field}"]`);
 
   if (!element) return;
   element.textContent = errorMsg;
@@ -42,7 +42,7 @@ function showFieldError(field, errorMsg) {
 }
 
 function hideFieldError(field) {
-  const element = document.querySelector(`[data-field-error="${field}"`);
+  const element = document.querySelector(`[data-field-error="${field}"]`);
 
   if (!element) return;
   element.classList.add("hidden");
