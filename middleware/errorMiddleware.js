@@ -5,7 +5,7 @@ function serverErrorMiddleware(err, req, res, next) {
   const errMessage = err.message || "Internal server error";
 
   if (req.accepts("json")) {
-    return res.json({ error: errMessage });
+    return res.status(statusCode).res.json({ error: errMessage });
   }
 
   res.status(statusCode).type("text").send(`Error: ${errMessage}`);
