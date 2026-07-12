@@ -31,10 +31,6 @@ function profileGet(req, res) {
     }
   }
 
-  function guestProfileGet() {
-    res.render("profile");
-  }
-
   if (activeUser && activeUser.is_admin) {
     adminProfileGet(activeUser);
   } else if (activeUser && !activeUser.is_admin) {
